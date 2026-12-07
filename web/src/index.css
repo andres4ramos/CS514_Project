@@ -56,16 +56,6 @@ body {
   padding-inline: var(--space-24);
 }
 
-#root .navbar a {
-  color: var(--text-main);
-}
-
-.navbar nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
-}
-
 .home-header > *, img, embed, input[type='file'] {
   max-width: 100%;
   min-width: 0;

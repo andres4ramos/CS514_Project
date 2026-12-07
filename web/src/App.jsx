@@ -12,6 +12,7 @@ import LoginPage from "./pages/LoginPage";
 import SourceCodePage from "./pages/SourceCodePage";
 import UserPage from "./pages/UserPage";
 import './App.css'
+import './chrome.css'
 
 function App() {
   return (
@@ -30,6 +31,7 @@ function App() {
         <Route path="/sourceCode" element={<SourceCodePage />} />
         <Route path="/userPage" element={<UserPage />} />
       </Routes>
+      <footer className="site-footer">Spatula — find recipes by what's in your pantry.</footer>
     </BrowserRouter>
   );
 }

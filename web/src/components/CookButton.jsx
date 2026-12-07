@@ -30,16 +30,16 @@ export default function CookButton({ recipe }) {
 							value={servings} disabled={cooking.isPending}
 							onChange={(event) => setServings(event.target.value)} />
 					</label>{" "}
-					<button type="submit" disabled={cooking.isPending}>
+					<button className="fluent-button" type="submit" disabled={cooking.isPending}>
 						{cooking.isPending ? "Recording…" : "Confirm cooking"}
 					</button>{" "}
-					<button type="button" disabled={cooking.isPending} onClick={() => {
+					<button className="fluent-button secondary" type="button" disabled={cooking.isPending} onClick={() => {
 						cooking.reset();
 						setConfirming(false);
 					}}>Cancel</button>
 				</form>
 			) : (
-				<button type="button" aria-label={`I cooked this: ${recipe.name}`} onClick={() => {
+				<button className="fluent-button" type="button" aria-label={`I cooked this: ${recipe.name}`} onClick={() => {
 					cooking.reset();
 					setConfirming(true);
 				}}>I cooked this</button>

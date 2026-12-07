@@ -63,7 +63,7 @@ export default function PantryScanner() {
 						<input type="file" accept="image/jpeg,image/png,image/webp" required disabled={busy}
 							onChange={(event) => setPhoto(event.target.files[0] ?? null)} />
 					</label>{" "}
-					<button type="submit" disabled={busy || !photo}>
+					<button className="fluent-button" type="submit" disabled={busy || !photo}>
 						{upload.isPending ? "Scanning…" : "Scan photo"}
 					</button>
 				</form>

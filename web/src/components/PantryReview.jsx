@@ -11,13 +11,13 @@ export default function PantryReview({ items, saving, onRemove, onConfirm, rende
 						{items.map((item, index) => (
 							<li key={item.reviewId ?? index}>
 								{renderItem ? renderItem(item, index) : <span>{item.name} · {item.quantity} {item.unit}</span>}
-								<button type="button" disabled={saving} onClick={() => onRemove(index)}>
+								<button className="fluent-button secondary" type="button" disabled={saving} onClick={() => onRemove(index)}>
 									Remove {item.name}
 								</button>
 							</li>
 						))}
 					</ul>
-					<button type="submit" disabled={saving || !canConfirm}>
+					<button className="fluent-button" type="submit" disabled={saving || !canConfirm}>
 						Confirm and save
 					</button>
 				</form>

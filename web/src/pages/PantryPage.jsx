@@ -123,11 +123,11 @@ export default function PantryPage() {
 													) : item.unit}</td>
 													<td>{editing ? (
 														<form id="pantry-edit" className="pantry-actions" onSubmit={saveCorrection}>
-															<button disabled={saving}>Save</button>
-															<button type="button" disabled={saving} onClick={() => setEdit(null)}>Cancel</button>
+													<button className="fluent-button" disabled={saving}>Save</button>
+													<button className="fluent-button secondary" type="button" disabled={saving} onClick={() => setEdit(null)}>Cancel</button>
 														</form>
 													) : (
-														<button type="button" disabled={saving || edit !== null} onClick={() => setEdit({
+												<button className="fluent-button secondary" type="button" disabled={saving || edit !== null} onClick={() => setEdit({
 															...item, quantity: item.quantity ?? "", unit: item.unit ?? "",
 														})}>Edit {item.name}</button>
 													)}</td>
@@ -162,7 +162,7 @@ export default function PantryPage() {
 							<label>Unit
 								<input required maxLength={50} value={unit} onChange={(event) => setUnit(event.target.value)} />
 							</label>
-							<button>Add to review</button>
+							<button className="fluent-button">Add to review</button>
 						</fieldset>
 					</form>
 					{ingredients.isError && <p role="alert">Could not search ingredients.</p>}
@@ -173,7 +173,7 @@ export default function PantryPage() {
 					onRemove={(index) => setReviewItems(reviewItems.filter((_, position) => position !== index))} />
 
 				<div className="pantry-upload">
-					<Link className="pantry-upload-button" to="/pantry/scan">Upload photo</Link>
+					<Link className="fluent-button secondary" to="/pantry/scan">Upload photo</Link>
 				</div>
 			</main>
 		</>

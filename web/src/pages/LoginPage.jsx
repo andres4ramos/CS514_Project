@@ -9,12 +9,12 @@ export default function LoginPage() {
 				<h1>Spatula</h1>
 				<h2>Sign in or Create an Account</h2>
 				<form> 
-					<label for="username">Username:</label><br/>
+					<label htmlFor="username">Username:</label><br/>
 					<input type="text" id="username" name="username"/><br/>
-					<label for="password">Password:</label><br/>
+					<label htmlFor="password">Password:</label><br/>
 					<input type="text" id="password" name="password"/><br/>
-					<input type="submit" value="login"/>
-					<input type="submit" value = "sign up"/>
+					<input className="fluent-button" type="submit" value="login"/>
+					<input className="fluent-button" type="submit" value="sign up"/>
 				</form>
 			</div>
 		</div>

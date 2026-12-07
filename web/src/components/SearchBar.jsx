@@ -11,14 +11,7 @@ export default function SearchBar({ onSearch }) {
 			allowClear
 			enterButton="Search"
 			size="large"
-			styles={{
-				button: { 
-					root: { 
-						backgroundColor: "var(--accent-bg)", 
-						borderColor: "var(--accent)", 
-					}, 
-				}, 
-			}}
+			classNames={{ button: { root: "fluent-button" } }}
 			onSearch={onSearch}
 		/>
 	);

@@ -50,11 +50,6 @@
 	min-width: 0;
 }
 
-.pantry-page input, .pantry-page select, .pantry-page button {
-	font: inherit;
-	padding: 0.35rem 0.55rem;
-}
-
 .pantry-page input[type="number"] {
 	width: 8rem;
 }
@@ -72,14 +67,6 @@
 
 .pantry-review-list li + li {
 	margin-top: 0.5rem;
-}
-
-.pantry-upload-button {
-	display: inline-block;
-	padding: 0.45rem 0.8rem;
-	border: 1px solid var(--card-border);
-	border-radius: 0.4rem;
-	color: var(--text-h);
 }
 
 .scan-ingredient {

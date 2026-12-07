@@ -11,18 +11,11 @@
   text-align: center;
 }
 
-input[type=text]{
-  color: black;
-  background-color: white;
-  margin: 1%;
-  padding: 2%;
-  width: 30%;
+.login-header input[type='text'] {
+  width: min(100%, 280px);
+  margin-block: var(--space-8);
 }
 
-input[type=submit]{
-  color: black;
-  background-color: white;
-  padding: 1%;
-  margin: 1%;
-  width: 10%;
+.login-header input[type='submit'] {
+  margin: var(--space-4);
 }

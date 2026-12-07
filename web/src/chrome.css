@@ -1,0 +1,113 @@
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.site-footer {
+  margin-top: auto;
+  padding-block: var(--space-24);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+#root .fluent-button,
+#root input[type='file']::file-selector-button {
+  display: inline-block;
+  max-width: 100%;
+  height: auto;
+  padding: 10px var(--space-24);
+  border: 1px solid var(--color-fluent-blue);
+  border-radius: var(--radius-button);
+  background: var(--color-fluent-blue);
+  color: white;
+  font: 600 14px/1.55 var(--font-sans);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: none;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out, transform 150ms ease-out;
+}
+
+#root .fluent-button.secondary {
+  background: white;
+  border-color: var(--border);
+  color: var(--text-main);
+}
+
+#root .fluent-button:not(:disabled):hover,
+#root input[type='file']:not(:disabled)::file-selector-button:hover {
+  background: var(--color-deep-blue);
+  border-color: var(--color-deep-blue);
+  transform: translateY(-2px);
+}
+
+#root .fluent-button.secondary:not(:disabled):hover {
+  background: var(--surface-page);
+  border-color: var(--color-deep-blue);
+}
+
+#root .fluent-button:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+#root .fluent-button:focus-visible {
+  outline: 2px solid var(--color-fluent-blue);
+  outline-offset: 2px;
+}
+
+#root .fluent-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Ant Design draws the visible border on the wrapper for these controls. */
+#root :is(input:not([type='submit'], [type='file']), select, textarea, .ant-select, .ant-input-affix-wrapper) {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-input);
+  padding: var(--space-8) var(--space-12);
+  background: white;
+  color: var(--text-main);
+  font: 14px/1.55 var(--font-sans);
+  box-shadow: none;
+}
+
+#root .ant-select {
+  height: auto;
+  min-height: 40px;
+  max-width: 100%;
+}
+
+#root :is(input:not([type='submit'], [type='file']), select, textarea):focus,
+#root :is(.ant-select, .ant-input-affix-wrapper):focus-within {
+  border-color: var(--color-fluent-blue);
+  outline: 2px solid var(--color-fluent-blue);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+#root :is(.ant-select, .ant-input-affix-wrapper) input,
+#root :is(.ant-select, .ant-input-affix-wrapper) input:focus {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  outline: none;
+  box-shadow: none;
+}
+
+#root .search-bar :is(.ant-input-affix-wrapper:focus-within, .fluent-button:focus-visible) {
+  z-index: 2;
+}
+
+@media (max-width: 600px) {
+  #root .search-bar {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #root .fluent-button {
+    transition: none;
+  }
+}
