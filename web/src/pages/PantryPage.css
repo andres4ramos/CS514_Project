@@ -59,11 +59,11 @@
 	padding-block: var(--space-12);
 }
 
-.pantry-inventory li + li, .pantry-review-row + .pantry-review-row, .pantry-edit-row + .pantry-edit-row {
+.pantry-inventory li + li, .pantry-review-row + .pantry-review-row {
 	border-top: 1px solid var(--border);
 }
 
-.pantry-item-name, .pantry-row-title h3, .pantry-edit-row h3, .pantry-history-table th[scope='row'] {
+.pantry-item-name, .pantry-row-title h3, .pantry-history-table th[scope='row'] {
 	text-transform: capitalize;
 }
 
@@ -81,33 +81,30 @@
 	font-size: 12px;
 }
 
-.pantry-edit-row {
+.pantry-edit-form {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--space-12);
+}
+
+.pantry-edit-fields {
 	display: flex;
 	flex-wrap: wrap;
-	align-items: end;
+	align-items: start;
 	gap: var(--space-12);
-	padding-block: var(--space-12);
 }
 
-.pantry-edit-row h3 {
-	flex: 1 1 110px;
-	align-self: center;
-}
-
-.pantry-edit-row > .pantry-field {
+.pantry-edit-fields > .pantry-field {
 	flex: 1 1 140px;
 }
 
-.pantry-edit-row > .pantry-edit-quantity {
+.pantry-edit-fields > .pantry-edit-quantity {
 	flex: 0 1 90px;
 }
 
-.pantry-edit-row > .pantry-edit-unit {
+.pantry-edit-fields > .pantry-edit-unit {
 	flex: 0 1 110px;
-}
-
-#root .fluent-button.pantry-small-button {
-	padding: 6px var(--space-16);
+	min-width: 0;
 }
 
 .pantry-field {
@@ -124,7 +121,7 @@
 	text-transform: uppercase;
 }
 
-.pantry-field > input, .ingredient-select {
+.pantry-field > :is(input, select), .ingredient-select {
 	width: 100%;
 	min-width: 0;
 }
@@ -164,7 +161,7 @@
 	margin-bottom: var(--space-8);
 }
 
-.pantry-row-title h3, .pantry-edit-row h3 {
+.pantry-row-title h3 {
 	margin: 0;
 	font-size: 14px;
 	font-weight: 600;

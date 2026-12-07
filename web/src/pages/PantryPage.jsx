@@ -16,6 +16,7 @@ export default function PantryPage() {
 	const [quantity, setQuantity] = useState("");
 	const [unit, setUnit] = useState("");
 	const [reviewItems, setReviewItems] = useState([]);
+	const [editOpen, setEditOpen] = useState(false);
 	const [edit, setEdit] = useState(null);
 	const [saving, setSaving] = useState(false);
 	const [error, setError] = useState("");
@@ -71,6 +72,20 @@ export default function PantryPage() {
 		}
 	}
 
+	function pickEditItem(event) {
+		const item = pantry.data?.find((item) => String(item.ingredient_id) === event.target.value);
+		setEdit(item ? {
+			...item,
+			quantity: item.quantity ?? "",
+			unit: item.unit ?? "",
+		} : null);
+	}
+
+	function closeEdit() {
+		setEditOpen(false);
+		setEdit(null);
+	}
+
 	async function saveCorrection(event) {
 		event.preventDefault();
 		setSaving(true);
@@ -81,7 +96,7 @@ export default function PantryPage() {
 			await queryClient.invalidateQueries({ queryKey: ["pantry"] });
 			await queryClient.invalidateQueries({ queryKey: ["recipe-matches"] });
 			await queryClient.invalidateQueries({ queryKey: ["pantry-history"] });
-			setEdit(null);
+			closeEdit();
 			setMessage("Inventory updated.");
 		} catch (err) {
 			setError(err.message);
@@ -102,7 +117,13 @@ export default function PantryPage() {
 							<h2 id="inventory-title">Current inventory</h2>
 							<p className="pantry-help">See what you have on hand.</p>
 						</div>
-						<Link className="fluent-button secondary" to="/pantry/history">History</Link>
+						<div className="pantry-actions">
+							<Link className="fluent-button secondary" to="/pantry/history">History</Link>
+							<button className="fluent-button secondary" type="button"
+								disabled={!pantry.data?.length || editOpen || saving}
+								aria-expanded={editOpen} aria-controls={editOpen ? "pantry-edit" : undefined}
+								onClick={() => setEditOpen(true)}>Edit quantity</button>
+						</div>
 					</div>
 					{pantry.isPending && <p>Loading inventory…</p>}
 					{pantry.isError && <p role="alert">Could not load the pantry.</p>}
@@ -126,44 +147,42 @@ export default function PantryPage() {
 					)}
 				</section>
 
-				<section className="pantry-card" aria-labelledby="edit-title">
-					<h2 id="edit-title">Edit quantity</h2>
-					<p className="pantry-help">Choose an item to correct its quantity or unit.</p>
-					{pantry.data?.length === 0 && <p className="pantry-help">No items to edit.</p>}
-					{pantry.data?.map((item) => {
-						const editing = edit?.ingredient_id === item.ingredient_id;
-						return (
-							<form className="pantry-edit-row" key={item.ingredient_id} aria-label={`Edit ${item.name}`}
-								onSubmit={editing ? saveCorrection : (event) => event.preventDefault()}>
-								<h3>{item.name}</h3>
-								<label className="pantry-field pantry-edit-quantity"><span>Quantity</span>
-									<input type="number" required min="0" max="99999999.99" step="0.01"
-										readOnly={!editing} disabled={saving} value={editing ? edit.quantity : item.quantity ?? ""}
-										onChange={(event) => setEdit({ ...edit, quantity: event.target.value })} />
-								</label>
-								<label className="pantry-field pantry-edit-unit"><span>Unit</span>
-									<input required maxLength={50} readOnly={!editing} disabled={saving}
-										value={editing ? edit.unit : item.unit ?? ""}
-										onChange={(event) => setEdit({ ...edit, unit: event.target.value })} />
-								</label>
-								<PantryNotes note={item.note} />
-								<div className="pantry-actions">
-									{editing ? (
-										<>
-											<button key="save" className="fluent-button pantry-small-button" type="submit" disabled={saving}>Save</button>
-											<button className="fluent-button secondary pantry-small-button" type="button" disabled={saving} onClick={() => setEdit(null)}>Cancel</button>
-										</>
-									) : (
-										<button key="edit" className="fluent-button secondary pantry-small-button" type="button"
-											aria-label={`Edit ${item.name}`} disabled={saving || edit !== null} onClick={() => setEdit({
-												...item, quantity: item.quantity ?? "", unit: item.unit ?? "",
-											})}>Edit</button>
-									)}
+				{editOpen && (
+					<section className="pantry-card" id="pantry-edit" aria-labelledby="edit-title">
+						<h2 id="edit-title">Edit quantity</h2>
+						<p className="pantry-help">Choose an item to correct its quantity or unit.</p>
+						<form className="pantry-edit-form" onSubmit={saveCorrection}>
+							<label className="pantry-field"><span>Item</span>
+								<select required disabled={saving} value={edit?.ingredient_id ?? ""} onChange={pickEditItem}>
+									<option value="">Choose an item</option>
+									{pantry.data?.map((item) => (
+											<option key={item.ingredient_id} value={item.ingredient_id}>
+												{item.name.charAt(0).toUpperCase() + item.name.slice(1)} — {formatPantryQuantity(item.quantity)}{item.unit && ` ${item.unit}`}
+											</option>
+									))}
+								</select>
+							</label>
+							{edit && (
+								<div className="pantry-edit-fields">
+									<label className="pantry-field pantry-edit-quantity"><span>Quantity</span>
+										<input type="number" required min="0" max="99999999.99" step="0.01"
+											disabled={saving} value={edit.quantity}
+											onChange={(event) => setEdit({ ...edit, quantity: event.target.value })} />
+									</label>
+									<label className="pantry-field pantry-edit-unit"><span>Unit</span>
+										<input required maxLength={50} disabled={saving} value={edit.unit}
+											onChange={(event) => setEdit({ ...edit, unit: event.target.value })} />
+									</label>
+									<PantryNotes note={edit.note} />
 								</div>
-							</form>
-						);
-					})}
-				</section>
+							)}
+							<div className="pantry-actions">
+								{edit && <button className="fluent-button" type="submit" disabled={saving}>Save</button>}
+								<button className="fluent-button secondary" type="button" disabled={saving} onClick={closeEdit}>Cancel</button>
+							</div>
+						</form>
+					</section>
+				)}
 
 				<section className="pantry-card" aria-labelledby="manual-entry-title">
 					<h2 id="manual-entry-title">Add to your pantry</h2>
