@@ -16,18 +16,23 @@ export default function RecipeDetails() {
 	if (isError) return <p>Unable to load recipe</p>;
 	if (!recipe) return <p>Recipe not found</p>;
 
+	const ingredients = recipe.ingredients_raw_str?.length
+		? recipe.ingredients_raw_str
+		: recipe.ingredients;
+
 	return (
 		<div className="recipe-details">
 			<Link to="/" className="back-link">&#8592; Back to recipes </Link>
 
 			<h1>{recipe.name}</h1>
+			{recipe.servings != null && <p>Servings: {recipe.servings}</p>}
 			<RecipePhoto url={recipe.image_url} name={recipe.name} />
 			<p>{recipe.description}</p>
 
 			<section className="recipe-section">
 				<h2>Ingredients</h2>
 				<ul className="recipe-ingredients">
-					{recipe.ingredients.map((ingredient, index) => (
+					{ingredients.map((ingredient, index) => (
 						<li key={index}>{ingredient}</li>
 					))}
 				</ul>
