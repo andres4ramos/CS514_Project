@@ -5,6 +5,7 @@ export default function IngredientSelect({ items, value, onChange, disabled }) {
 		<Select
 			aria-label="Ingredient"
 			className="ingredient-select"
+			classNames={{ popup: { root: "pantry-ingredient-flyout" } }}
 			placeholder="Choose an ingredient"
 			value={value}
 			onChange={onChange}
@@ -12,6 +13,7 @@ export default function IngredientSelect({ items, value, onChange, disabled }) {
 			options={items.map((item) => ({ value: item.id, label: item.name }))}
 			popupMatchSelectWidth
 			listHeight={240}
+			listItemHeight={36}
 		/>
 	);
 }

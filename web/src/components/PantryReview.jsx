@@ -1,19 +1,49 @@
+import { useEffect, useRef } from "react";
+import { formatPantryQuantity } from "../pantryFormatting";
+import PantryNotes from "./PantryNotes";
+
 export default function PantryReview({ items, saving, onRemove, onConfirm, renderItem, canConfirm = true }) {
+	const reviewCard = useRef(null);
+	const previousCount = useRef(0);
+
+	useEffect(() => {
+		if (items.length > previousCount.current) {
+			const card = reviewCard.current;
+			const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+			card.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+			card.animate({ outlineColor: ["var(--color-fluent-blue)", "var(--color-fluent-blue)"] }, 1000);
+		}
+		previousCount.current = items.length;
+	}, [items.length]);
+
 	return (
-		<section aria-labelledby="pantry-review-title">
+		<section className="pantry-card pantry-review-card" aria-labelledby="pantry-review-title" ref={reviewCard}>
 			<h2 id="pantry-review-title">Review items</h2>
-			{items.length === 0 ? <p>No items to review.</p> : (
+			<p className="pantry-help">Check the items before saving them to your pantry.</p>
+			{items.length === 0 ? <p className="pantry-help">No items to review.</p> : (
 				<form onSubmit={(event) => {
 					event.preventDefault();
 					if (!saving && canConfirm) onConfirm();
 				}}>
 					<ul className="pantry-review-list">
 						{items.map((item, index) => (
-							<li key={item.reviewId ?? index}>
-								{renderItem ? renderItem(item, index) : <span>{item.name} · {item.quantity} {item.unit}</span>}
-								<button className="fluent-button secondary" type="button" disabled={saving} onClick={() => onRemove(index)}>
-									Remove {item.name}
-								</button>
+							<li className="pantry-review-row" key={item.reviewId ?? index}>
+								<div className="pantry-row-title">
+									<h3>{item.name}</h3>
+									<button className="pantry-remove" type="button" disabled={saving}
+										aria-label={`Remove ${item.name}`} onClick={() => onRemove(index)}>Remove</button>
+								</div>
+								{renderItem ? renderItem(item, index) : (
+									<div className="pantry-review-fields">
+										<label className="pantry-field"><span>Quantity</span>
+											<input type="text" value={formatPantryQuantity(item.quantity)} readOnly />
+										</label>
+										<label className="pantry-field"><span>Unit</span>
+											<input type="text" value={item.unit} readOnly />
+										</label>
+										<PantryNotes note={item.note} />
+									</div>
+								)}
 							</li>
 						))}
 					</ul>
