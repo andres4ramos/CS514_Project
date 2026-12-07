@@ -56,8 +56,7 @@ python app.py
 ## API Endpoints
 
 Once server is running on http://localhost:5000, test these URLs in browser:
-- **Get All Recipes (Limit of 50):** `GET http://localhost:5000/api/recipes`
-- **Search Recipes by Keywords:** `GET http://localhost:5000/api/recipes?search=<keyword1>+<keyword2>+...`
-- **Filter Recipes by Tags:** `GET http://localhost:5000/api/recipes?tags=<tag1>+<tag2>+...`
-- **Search and Filter Recipes:** `GET http://localhost:5000/api/recipes?search=<keyword1>+...&tags=<tag1>+...`
+- **Browse Recipes:** `GET http://localhost:5000/api/recipes?limit=6&offset=0`
+- **Search and Filter Recipes:** `GET http://localhost:5000/api/recipes?q=chicken&tag=breakfast&limit=6&offset=0`
+- Repeat `tag` to apply multiple filters. Both requests return `{"recipes": [...], "total": N}`. The total counts all matches before pagination.
 - **Get Recipe Information by ID:** `GET http://localhost:5000/api/recipes/<id>`

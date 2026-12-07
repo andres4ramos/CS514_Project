@@ -16,16 +16,15 @@ export default function HomePage() {
 		dietary: "",
 	});
 
-	const pageSize = 6; //each page display up to six recipes
+	const pageSize = 6;
+	const offset = (currentPage - 1) * pageSize;
 
-	const { data: recipes, isLoading, isError } = useQuery({
-		queryKey: ["recipes", searchTerm, filters],
-		queryFn: () => fetchRecipes(searchTerm, filters),
+	const { data, isPending, isError } = useQuery({
+		queryKey: ["recipes", searchTerm, filters, currentPage],
+		queryFn: ({ signal }) => fetchRecipes(searchTerm, filters, pageSize, offset, signal),
 	});
 
 	const handleSearch = (value) => {
-		// if (!value.trim()) return;
-
 		setCurrentPage(1);
 		setSearchTerm(value);
 	};
@@ -46,40 +45,35 @@ export default function HomePage() {
 				<SearchBar onSearch={handleSearch} />
 			</div>
 
-			{isError && <p>Unable to load recipes.</p>}
-
-			{isLoading ? (<p>Loading recipes...</p>) : (
-				<>
-					<div className="home-body">
-						<div className="filter">
-							<TagFilters
-								filters={filters}
-								onFilterChange={handleFilterChange}
-							/>
-						</div>
-						<div>
-							<p className="recipe-count">{recipes.length} recipes</p>
+			<div className="home-body">
+				<div className="filter">
+					<TagFilters filters={filters} onFilterChange={handleFilterChange} />
+				</div>
+				<div>
+					{isPending && <p role="status">Loading recipes...</p>}
+					{isError && <p role="alert">Unable to load recipes.</p>}
+					{data && !isError && (
+						<>
+							<p className="recipe-count">{data.total} recipes</p>
 							<div className="recipe-grid">
-								{recipes.slice(
-									(currentPage - 1) * pageSize, currentPage * pageSize
-								).map(recipe => (
+								{data.recipes.map(recipe => (
 									<RecipeCard key={recipe.id} recipe={recipe} />
 								))}
 							</div>
-
 							<Pagination
 								className="browse-pagination"
 								classNames={{ item: "fluent-button" }}
 								current={currentPage}
-								total={recipes.length}
+								total={data.total}
 								pageSize={pageSize}
-								onChange={(page) => setCurrentPage(page)}
+								showSizeChanger={false}
+								hideOnSinglePage
+								onChange={setCurrentPage}
 							/>
-						</div>
-					</div>
-				</>
-			)}
+						</>
+					)}
+				</div>
+			</div>
 		</div>
 	);
-
 }

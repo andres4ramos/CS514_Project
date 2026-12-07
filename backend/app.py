@@ -55,47 +55,56 @@ def parse_db_field(value):
 def home():
     return jsonify({"message": "Recipe Finder API is running"})
 
-# Fetch recipes from database with optional searching
+# Browse one page of recipes and count every recipe matching the same filters.
 @app.route("/api/recipes", methods=["GET"])
 def get_recipes():
-    connection = None
-    cursor = None
     try:
-        connection = get_db_connection()
-        cursor = connection.cursor(dictionary=True)
+        limit = int(request.args.get("limit", "50"))
+        offset = int(request.args.get("offset", "0"))
+    except ValueError:
+        return jsonify({"error": "Limit and offset must be integers."}), 400
 
-        # Get optional search query parameters from url (ex. /api/recipes?search=chicken)
-        search_query = request.args.get("search", "").strip()
-        # Search keywords are split by "+" inside url (/api/recipes?search=<search1>+<search2>+...)
-        search_keywords = [kw.strip() for kw in search_query.split()]
+    if not 1 <= limit <= 100 or not 0 <= offset <= 2147483647:
+        return jsonify({"error": "Limit must be 1 to 100 and offset must be 0 to 2147483647."}), 400
 
-        # Get optional tag query parameters for filtering from url (ex. /api/recipes?tags=vegetarian)
-        tag_query = request.args.get("tags", "").strip()
-        # Tags are split by "+" inside url (/api/recipes?tags=<tag1>+<tag2>+...)
-        tag_keywords = [kw.strip() for kw in tag_query.split()]
+    search = request.args.get("q", request.args.get("search", "")).strip().lower()
+    tags = request.args.getlist("tag")
+    if not tags:
+        tags = request.args.get("tags", "").replace("+", " ").split()
 
-        # Build dynamic SQL query
-        sql_query = "SELECT * FROM recipes WHERE 1=1"
-        params = []
+    where = " FROM recipes WHERE 1=1"
+    params = []
 
-        for kw in search_keywords:
-            sql_query += " AND (name LIKE %s OR ingredients LIKE %s OR search_terms LIKE %s)"
-            search_pattern = f"%{kw}%"
-            params.append(search_pattern)
-            params.append(search_pattern)
-            params.append(search_pattern)
+    for word in search.split():
+        where += (
+            " AND (LOCATE(%s, LOWER(name)) > 0 OR LOCATE(%s, LOWER(ingredients)) > 0"
+            " OR LOCATE(%s, LOWER(search_terms)) > 0)"
+        )
+        params.extend((word, word, word))
 
-        for kw in tag_keywords:
-            sql_query += " AND tags LIKE %s"
-            tag_pattern = f"%{kw}%"
-            params.append(tag_pattern)
+    for tag in tags:
+        tag = tag.strip().lower()
+        if tag:
+            where += " AND LOCATE(%s, LOWER(tags)) > 0"
+            params.append(tag)
 
-        sql_query += " LIMIT 50"
+    order = " ORDER BY id"
+    page_params = params.copy()
+    if search:
+        # Put titles containing the search phrase first. ID keeps paging stable.
+        order = " ORDER BY COALESCE(LOCATE(%s, LOWER(name)), 0) = 0, id"
+        page_params.append(search)
 
-        cursor.execute(sql_query, tuple(params))
-        recipes = cursor.fetchall()
+    try:
+        with get_db_connection() as conn, conn.cursor(dictionary=True) as cursor:
+            cursor.execute("SELECT COUNT(*) AS total" + where, tuple(params))
+            total = cursor.fetchone()["total"]
+            cursor.execute(
+                "SELECT *" + where + order + " LIMIT %s OFFSET %s",
+                (*page_params, limit, offset),
+            )
+            recipes = cursor.fetchall()
 
-        # Clean data from MySQL
         for recipe in recipes:
             recipe["ingredients"] = parse_db_field(recipe.get("ingredients"))
             recipe["ingredients_raw_str"] = parse_db_field(recipe.get("ingredients_raw_str"))
@@ -103,17 +112,12 @@ def get_recipes():
             recipe["tags"] = parse_db_field(recipe.get("tags"))
             recipe["search_terms"] = parse_db_field(recipe.get("search_terms"))
 
-        return jsonify(recipes), 200
+        return jsonify({"recipes": recipes, "total": total})
     except mysql.connector.Error as e:
         return jsonify({"error": f"Database Error: {str(e)}"}), 500
     except Exception as e:
         return jsonify({"error": f"Server Error: {str(e)}"}), 500
-    # Close database connections
-    finally:
-        if cursor:
-            cursor.close()
-        if connection and connection.is_connected():
-            connection.close()
+
 
 @app.route("/api/recipes/match", methods=["GET"])
 def match_recipes():

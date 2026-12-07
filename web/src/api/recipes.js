@@ -10,25 +10,22 @@ export async function fetchRecipeMatches() {
 	return response.json();
 }
 
-export async function fetchRecipes(searchTerm, filters) {
-	const params = new URLSearchParams();
+export async function fetchRecipes(searchTerm, filters, limit, offset, signal) {
+	const params = new URLSearchParams({ limit, offset });
 
 	if (searchTerm) {
-		params.set("search", searchTerm);
+		params.set("q", searchTerm);
 	}
 
-	if (filters) {
-		const tags = Object.values(filters).filter(Boolean).join("+");
-		if (tags.length > 0) {
-			params.set("tags", tags);
+	for (const tag of Object.values(filters)) {
+		if (tag) {
+			params.append("tag", tag);
 		}
 	}
 
-	const query = params.toString().replace(/%2B/g, "+");
-	console.log(query);
-
 	const response = await fetch(
-		`${API_BASE_URL}/api/recipes?${query}`
+		`${API_BASE_URL}/api/recipes?${params}`,
+		{ signal }
 	);
 
 	if (!response.ok) {
