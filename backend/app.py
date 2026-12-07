@@ -1,5 +1,6 @@
 from flask import Flask, jsonify, request
 from flask_cors import CORS
+from decimal import Decimal, InvalidOperation
 import mysql.connector
 from db import get_db_connection
 import ast
@@ -140,6 +141,98 @@ def get_recipe_by_id(recipe_id):
             cursor.close()
         if connection and connection.is_connected():
             connection.close()
+
+@app.route("/api/pantry", methods=["GET"])
+def get_pantry():
+    try:
+        with get_db_connection() as conn, conn.cursor(dictionary=True) as cursor:
+            cursor.execute(
+                "SELECT p.ingredient_id, i.name, p.quantity, p.unit, p.updated_at "
+                "FROM pantry_items p JOIN ingredients i ON i.id = p.ingredient_id "
+                "ORDER BY i.name"
+            )
+            return jsonify(cursor.fetchall()), 200
+    except mysql.connector.Error:
+        app.logger.exception("Could not load pantry stock")
+        return jsonify({"error": "Could not load the pantry"}), 500
+
+
+@app.route("/api/pantry", methods=["POST"])
+def add_pantry_item():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Send a JSON object"}), 400
+
+    ingredient_id = data.get("ingredient_id")
+    if type(ingredient_id) is not int or ingredient_id <= 0:
+        return jsonify({"error": "ingredient_id must be a positive integer"}), 400
+
+    unit = data.get("unit")
+    if not isinstance(unit, str) or not 1 <= len(unit.strip()) <= 50:
+        return jsonify({"error": "unit must contain 1 to 50 characters"}), 400
+    unit = unit.strip()
+
+    change_type = data.get("change_type", "add")
+    if change_type not in ("add", "correct"):
+        return jsonify({"error": "change_type must be add or correct"}), 400
+
+    try:
+        quantity = Decimal(str(data.get("quantity")))
+    except InvalidOperation:
+        return jsonify({"error": "quantity must be a number"}), 400
+
+    max_quantity = Decimal("99999999.99")
+    if (not quantity.is_finite() or quantity < 0 or quantity > max_quantity
+            or quantity != quantity.quantize(Decimal("0.01"))):
+        return jsonify({"error": "quantity must be nonnegative with up to two decimal places"}), 400
+    if change_type == "add" and quantity == 0:
+        return jsonify({"error": "quantity must be greater than zero for an add"}), 400
+
+    try:
+        with get_db_connection() as conn, conn.cursor() as cursor:
+            try:
+                # Lock the ingredient so two requests can safely add its first stock row.
+                cursor.execute("SELECT id FROM ingredients WHERE id = %s FOR UPDATE", (ingredient_id,))
+                if cursor.fetchone() is None:
+                    return jsonify({"error": "Ingredient not found"}), 404
+
+                cursor.execute(
+                    "SELECT quantity, unit FROM pantry_items WHERE ingredient_id = %s FOR UPDATE",
+                    (ingredient_id,),
+                )
+                current = cursor.fetchone()
+                old_quantity = Decimal("0")
+                if current:
+                    old_quantity = current[0] or Decimal("0")
+                    if old_quantity and current[1] != unit:
+                        return jsonify({"error": "Use the same unit as the current stock"}), 409
+
+                new_quantity = quantity
+                if change_type == "add":
+                    new_quantity = old_quantity + quantity
+                if new_quantity > max_quantity:
+                    return jsonify({"error": "The resulting quantity is too large"}), 400
+
+                cursor.execute(
+                    "INSERT INTO pantry_items (ingredient_id, quantity, unit) VALUES (%s, %s, %s) "
+                    "ON DUPLICATE KEY UPDATE quantity = %s, unit = %s",
+                    (ingredient_id, new_quantity, unit, new_quantity, unit),
+                )
+                cursor.execute(
+                    "INSERT INTO pantry_history (ingredient_id, change_type, quantity_delta, unit) "
+                    "VALUES (%s, %s, %s, %s)",
+                    (ingredient_id, change_type, new_quantity - old_quantity, unit),
+                )
+                conn.commit()
+            except Exception:
+                conn.rollback()  # if one write fails, neither one counts
+                raise
+    except Exception:
+        app.logger.exception("Could not save pantry stock")
+        return jsonify({"error": "Could not save the pantry item"}), 500
+
+    return jsonify({"message": "item saved"}), 201
+
 
 # Run server on http://localhost:5000
 if __name__ == "__main__":
