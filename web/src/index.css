@@ -1,104 +1,129 @@
 :root {
-  --text: #100f108f;
-  --text-h: #070707;
-  --bg: rgba(228,230,169);
-  --border: rgb(76, 148, 113);
-  --card-border: #2e303a;
-  --code-bg: #1f2028;
-  --accent: rgb(18, 102, 61);
-  --accent-bg: rgb(39, 138, 30);
-  --accent-border: rgba(47,95,72);
-  --social-bg: rgba(47, 48, 58, 0.5);
-  --shadow:rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  --color-fluent-blue: #0078d4;
+  --color-deep-blue: #106ebe;
+  --color-acrylic: rgba(255, 255, 255, 0.70);
+  --color-caution: #ffb900;
+  --color-error: #e81123;
+  --color-success: #00cc6a;
+  --surface-page: #f3f2f1;
+  --text-main: #201f1e;
+  --text-muted: #605e5c;
+  --border: #d1d1d1;
+  --font-sans: 'Segoe UI Variable', -apple-system, 'Segoe UI', system-ui, sans-serif;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --space-96: 96px;
+  --radius-card: 8px;
+  --radius-button: 2px;
+  --radius-input: 2px;
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  /* Keep the existing page styles connected to the shared palette. */
+  --text: var(--text-main);
+  --text-h: var(--text-main);
+  --bg: var(--surface-page);
+  --card-border: var(--border);
+  --accent: var(--color-fluent-blue);
+  --accent-bg: var(--color-deep-blue);
+  --shadow: rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+
+  color-scheme: light;
+  font: 14px/1.55 var(--font-sans);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-  --text: #100f108f;
-  --text-h: #070707;
-  --bg: rgba(228,230,169);
-  --border: rgb(76, 148, 113);
-  --card-border: #2e303a;
-  --code-bg: #1f2028;
-  --accent: rgb(18, 102, 61);
-  --accent-bg: rgb(39, 138, 30);
-  --accent-border: rgba(47,95,72);
-  --social-bg: rgba(47, 48, 58, 0.5);
-  --shadow:rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
+*, *::before, *::after {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
+  background: var(--surface-page);
+  color: var(--text-main);
+  font: 14px/1.55 var(--font-sans);
+  overflow-wrap: anywhere;
 }
 
-/* #root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-} */
+#root > * {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: var(--space-24);
+}
 
-h1,
-h2 {
-  font-family: var(--heading);
+#root .navbar a {
+  color: var(--text-main);
+}
+
+.navbar nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.home-header > *, img, embed, input[type='file'] {
+  max-width: 100%;
+  min-width: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-fluent-blue);
+  outline-offset: 2px;
+}
+
+h1, h2 {
   font-weight: 500;
-  color: var(--text-h);
 }
 
 h1 {
   font-size: 56px;
   letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
+  margin: var(--space-32) 0;
 }
+
 h2 {
   font-size: 24px;
-  line-height: 118%;
+  line-height: 1.18;
   letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
+  margin: 0 0 var(--space-8);
 }
-h3{
-  color: var(--text-h);
-}
-a{
-  color: black;
+
+a {
+  color: var(--color-fluent-blue);
   font-weight: 500;
   text-decoration: none;
 }
-a:hover{
-  text-decoration: underline;
 
+a:hover {
+  text-decoration: underline;
 }
+
 p {
   margin: 0;
-  color: black;
+}
+
+@media (max-width: 1024px) {
+  h1 {
+    font-size: 36px;
+    margin: var(--space-24) 0;
+  }
+
+  h2 {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  #root .home-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #root .ant-pagination {
+    flex-wrap: wrap;
+  }
 }
