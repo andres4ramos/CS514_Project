@@ -18,4 +18,7 @@
 
 .navbar a[aria-current='page'] {
   color: var(--color-fluent-blue);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: var(--space-4);
 }
