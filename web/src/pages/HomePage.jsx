@@ -60,6 +60,7 @@ export default function HomePage() {
 							/>
 						</div>
 						<div>
+							<p className="recipe-count">{recipes.length} recipes</p>
 							<div className="recipe-grid">
 								{recipes.slice(
 									(currentPage - 1) * pageSize, currentPage * pageSize
@@ -69,6 +70,8 @@ export default function HomePage() {
 							</div>
 
 							<Pagination
+								className="browse-pagination"
+								classNames={{ item: "fluent-button" }}
 								current={currentPage}
 								total={recipes.length}
 								pageSize={pageSize}

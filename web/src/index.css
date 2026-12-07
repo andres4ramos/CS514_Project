@@ -107,13 +107,3 @@ p {
     font-size: 20px;
   }
 }
-
-@media (max-width: 600px) {
-  #root .home-body {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  #root .ant-pagination {
-    flex-wrap: wrap;
-  }
-}
