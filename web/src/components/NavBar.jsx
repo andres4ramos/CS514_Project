@@ -6,6 +6,7 @@ export default function NavBar() {
 		<header className="navbar">
 			<nav>
 				<Link to= "/" className = "home-link">Home</Link>
+				<Link to="/pantry">Pantry</Link>
 				<Link to="/about" className = "about-link">About</Link>
 				<Link to="/overview" className = "overview-link">Overview</Link>
 				<Link to="/blog" className = "blog-link">Blog</Link>

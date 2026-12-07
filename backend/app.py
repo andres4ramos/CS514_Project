@@ -142,6 +142,25 @@ def get_recipe_by_id(recipe_id):
         if connection and connection.is_connected():
             connection.close()
 
+@app.route("/api/ingredients", methods=["GET"])
+def search_ingredients():
+    search = request.args.get("search", "").strip().lower()
+    if not search:
+        return jsonify([])
+
+    try:
+        with get_db_connection() as conn, conn.cursor(dictionary=True) as cursor:
+            cursor.execute(
+                "SELECT id, name FROM ingredients WHERE LOCATE(%s, name) > 0 "
+                "ORDER BY name <> %s, name LIMIT 20",
+                (search, search),
+            )
+            return jsonify(cursor.fetchall())
+    except mysql.connector.Error:
+        app.logger.exception("Could not search ingredients")
+        return jsonify({"error": "Could not search ingredients"}), 500
+
+
 @app.route("/api/pantry", methods=["GET"])
 def get_pantry():
     try:
@@ -202,9 +221,11 @@ def add_pantry_item():
                 )
                 current = cursor.fetchone()
                 old_quantity = Decimal("0")
+                old_unit = unit
                 if current:
                     old_quantity = current[0] or Decimal("0")
-                    if old_quantity and current[1] != unit:
+                    old_unit = current[1]
+                    if change_type == "add" and old_quantity and old_unit != unit:
                         return jsonify({"error": "Use the same unit as the current stock"}), 409
 
                 new_quantity = quantity
@@ -218,10 +239,16 @@ def add_pantry_item():
                     "ON DUPLICATE KEY UPDATE quantity = %s, unit = %s",
                     (ingredient_id, new_quantity, unit, new_quantity, unit),
                 )
-                cursor.execute(
+                history = [(ingredient_id, change_type, new_quantity - old_quantity, unit)]
+                if change_type == "correct" and old_unit != unit:
+                    history = [(ingredient_id, change_type, new_quantity, unit)]
+                    if old_quantity:
+                        history.insert(0, (ingredient_id, change_type, -old_quantity, old_unit))
+
+                cursor.executemany(
                     "INSERT INTO pantry_history (ingredient_id, change_type, quantity_delta, unit) "
                     "VALUES (%s, %s, %s, %s)",
-                    (ingredient_id, change_type, new_quantity - old_quantity, unit),
+                    history,
                 )
                 conn.commit()
             except Exception:

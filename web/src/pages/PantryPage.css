@@ -1,0 +1,59 @@
+.pantry-page {
+	max-width: 64rem;
+	margin: 0 auto;
+	padding: 1.5rem;
+}
+
+.pantry-page section, .pantry-upload {
+	margin-top: 2rem;
+}
+
+.pantry-table-wrap {
+	overflow-x: auto;
+}
+
+.pantry-page table {
+	width: 100%;
+	border-collapse: collapse;
+	text-align: left;
+}
+
+.pantry-page th, .pantry-page td {
+	border-bottom: 1px solid var(--card-border);
+	padding: 0.65rem;
+}
+
+.pantry-entry, .pantry-actions, .pantry-upload, .pantry-review-list li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	gap: 0.75rem;
+}
+
+.pantry-entry {
+	border: 0;
+	padding: 0;
+	margin: 0;
+}
+
+.pantry-entry label {
+	display: grid;
+	gap: 0.25rem;
+}
+
+.pantry-page input, .pantry-page select, .pantry-page button {
+	font: inherit;
+	padding: 0.35rem 0.55rem;
+}
+
+.pantry-page input[type="number"] {
+	width: 8rem;
+}
+
+.pantry-review-list {
+	padding: 0;
+}
+
+.pantry-review-list li + li {
+	margin-top: 0.5rem;
+}
