@@ -30,7 +30,7 @@ Make sure `(venv)` appears at start of terminal line.
 ### 3. Install Packages
 
 ```
-pip install flask flask-cors mysql-connector-python python-dotenv
+pip install -r requirements.txt
 ```
 
 ### 4. Create .env File
@@ -44,6 +44,8 @@ DB_NAME=recipe_finder
 DB_PORT=4000
 ```
 Replace `tidb_password` with actual TiDB password.
+
+For photo scanning, add `OPENROUTER_API_KEY` to this same backend `.env` file. Apply `database/scan_schema.sql` once after the pantry tables are created.
 
 ### 5. Start Backend Server
 

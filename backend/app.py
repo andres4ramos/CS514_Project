@@ -1,8 +1,17 @@
 from flask import Flask, jsonify, request
 from flask_cors import CORS
-from decimal import Decimal, InvalidOperation
+from datetime import date, datetime, time, timedelta
+from hashlib import sha256
 import mysql.connector
+from werkzeug.exceptions import RequestEntityTooLarge
 from db import get_db_connection
+from cooking import prepare_deductions, read_measurement
+from pantry import PantryError, read_pantry_item, save_pantry_stock
+from scanner import (
+    MAX_PHOTO_BYTES, MAX_SUGGESTIONS, VisionUnavailable,
+    catalog_suggestions, detect_ingredients, read_photo,
+)
+from recipe_matching import rank_recipes, recipe_ingredient_rows
 import ast
 import json
 
@@ -106,6 +115,36 @@ def get_recipes():
         if connection and connection.is_connected():
             connection.close()
 
+@app.route("/api/recipes/match", methods=["GET"])
+def match_recipes():
+    try:
+        with get_db_connection() as conn, conn.cursor(dictionary=True) as cursor:
+            cursor.execute("SELECT ingredient_id FROM pantry_items WHERE quantity > 0")
+            pantry_ids = [row["ingredient_id"] for row in cursor.fetchall()]
+            if not pantry_ids:
+                return jsonify({"pantry_empty": True, "recipes": []})
+
+            recipes = rank_recipes(cursor, pantry_ids)
+            recipes_by_id = {}
+            for recipe in recipes:
+                recipe["have"] = []
+                recipe["missing"] = []
+                recipes_by_id[recipe["id"]] = recipe
+
+            rows = recipe_ingredient_rows(cursor, list(recipes_by_id), pantry_ids)
+            for row in rows:
+                recipe = recipes_by_id[row["recipe_id"]]
+                if row["pantry_id"] is None:
+                    recipe["missing"].append(row["name"])
+                else:
+                    recipe["have"].append(row["name"])
+
+            return jsonify({"pantry_empty": False, "recipes": recipes})
+    except mysql.connector.Error:
+        app.logger.exception("Could not match pantry ingredients to recipes")
+        return jsonify({"error": "Could not load recipe matches"}), 500
+
+
 # Fetch single recipe from database
 @app.route("/api/recipes/<int:recipe_id>", methods=["GET"])
 def get_recipe_by_id(recipe_id):
@@ -152,7 +191,7 @@ def search_ingredients():
         with get_db_connection() as conn, conn.cursor(dictionary=True) as cursor:
             cursor.execute(
                 "SELECT id, name FROM ingredients WHERE LOCATE(%s, name) > 0 "
-                "ORDER BY name <> %s, name LIMIT 20",
+                "ORDER BY name <> %s, name",
                 (search, search),
             )
             return jsonify(cursor.fetchall())
@@ -182,83 +221,218 @@ def add_pantry_item():
     if not isinstance(data, dict):
         return jsonify({"error": "Send a JSON object"}), 400
 
-    ingredient_id = data.get("ingredient_id")
-    if type(ingredient_id) is not int or ingredient_id <= 0:
-        return jsonify({"error": "ingredient_id must be a positive integer"}), 400
-
-    unit = data.get("unit")
-    if not isinstance(unit, str) or not 1 <= len(unit.strip()) <= 50:
-        return jsonify({"error": "unit must contain 1 to 50 characters"}), 400
-    unit = unit.strip()
-
     change_type = data.get("change_type", "add")
     if change_type not in ("add", "correct"):
         return jsonify({"error": "change_type must be add or correct"}), 400
 
     try:
-        quantity = Decimal(str(data.get("quantity")))
-    except InvalidOperation:
-        return jsonify({"error": "quantity must be a number"}), 400
-
-    max_quantity = Decimal("99999999.99")
-    if (not quantity.is_finite() or quantity < 0 or quantity > max_quantity
-            or quantity != quantity.quantize(Decimal("0.01"))):
-        return jsonify({"error": "quantity must be nonnegative with up to two decimal places"}), 400
-    if change_type == "add" and quantity == 0:
-        return jsonify({"error": "quantity must be greater than zero for an add"}), 400
-
-    try:
+        item = read_pantry_item(data, change_type)
         with get_db_connection() as conn, conn.cursor() as cursor:
             try:
-                # Lock the ingredient so two requests can safely add its first stock row.
-                cursor.execute("SELECT id FROM ingredients WHERE id = %s FOR UPDATE", (ingredient_id,))
-                if cursor.fetchone() is None:
-                    return jsonify({"error": "Ingredient not found"}), 404
-
-                cursor.execute(
-                    "SELECT quantity, unit FROM pantry_items WHERE ingredient_id = %s FOR UPDATE",
-                    (ingredient_id,),
-                )
-                current = cursor.fetchone()
-                old_quantity = Decimal("0")
-                old_unit = unit
-                if current:
-                    old_quantity = current[0] or Decimal("0")
-                    old_unit = current[1]
-                    if change_type == "add" and old_quantity and old_unit != unit:
-                        return jsonify({"error": "Use the same unit as the current stock"}), 409
-
-                new_quantity = quantity
-                if change_type == "add":
-                    new_quantity = old_quantity + quantity
-                if new_quantity > max_quantity:
-                    return jsonify({"error": "The resulting quantity is too large"}), 400
-
-                cursor.execute(
-                    "INSERT INTO pantry_items (ingredient_id, quantity, unit) VALUES (%s, %s, %s) "
-                    "ON DUPLICATE KEY UPDATE quantity = %s, unit = %s",
-                    (ingredient_id, new_quantity, unit, new_quantity, unit),
-                )
-                history = [(ingredient_id, change_type, new_quantity - old_quantity, unit)]
-                if change_type == "correct" and old_unit != unit:
-                    history = [(ingredient_id, change_type, new_quantity, unit)]
-                    if old_quantity:
-                        history.insert(0, (ingredient_id, change_type, -old_quantity, old_unit))
-
-                cursor.executemany(
-                    "INSERT INTO pantry_history (ingredient_id, change_type, quantity_delta, unit) "
-                    "VALUES (%s, %s, %s, %s)",
-                    history,
-                )
+                save_pantry_stock(cursor, item, change_type)
                 conn.commit()
             except Exception:
                 conn.rollback()  # if one write fails, neither one counts
                 raise
-    except Exception:
+    except PantryError as error:
+        return jsonify({"error": str(error)}), error.status
+    except mysql.connector.Error:
         app.logger.exception("Could not save pantry stock")
         return jsonify({"error": "Could not save the pantry item"}), 500
 
     return jsonify({"message": "item saved"}), 201
+
+
+@app.route("/api/scan", methods=["POST"])
+def scan_photo():
+    request.max_content_length = MAX_PHOTO_BYTES + 65536
+    try:
+        files = list(request.files.items(multi=True))
+        if len(files) != 1 or files[0][0] != "photo":
+            return jsonify({"error": "Upload exactly one photo"}), 400
+        photo = read_photo(files[0][1])
+    except RequestEntityTooLarge:
+        return jsonify({"error": "Choose one photo up to 5 MB"}), 413
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+
+    try:
+        with get_db_connection() as conn, conn.cursor() as cursor:
+            cursor.execute(
+                "INSERT INTO scans (image_ref, image_data) VALUES (%s, %s)",
+                (f"sha256:{sha256(photo).hexdigest()}", photo),
+            )
+            scan_id = cursor.lastrowid
+            conn.commit()
+
+        try:
+            names = detect_ingredients(photo)
+        except VisionUnavailable as error:
+            app.logger.warning("Scan %s: %s", scan_id, error)
+            return jsonify({"scan_id": scan_id, "error": str(error)}), 503
+
+        with get_db_connection() as conn, conn.cursor(dictionary=True) as cursor:
+            cursor.execute("SELECT id, name FROM ingredients ORDER BY name")
+            suggestions = catalog_suggestions(names, cursor.fetchall())
+            cursor.execute("UPDATE scans SET detected_ingredients = %s WHERE id = %s", (json.dumps(names), scan_id))
+            conn.commit()
+    except mysql.connector.Error:
+        app.logger.exception("Could not save a photo scan")
+        return jsonify({"error": "Could not save the scan. You can still add ingredients manually."}), 500
+
+    return jsonify({"scan_id": scan_id, "confirmed": False, "suggestions": suggestions}), 201
+
+
+@app.route("/api/scan/<int:scan_id>/confirm", methods=["POST"])
+def confirm_scan(scan_id):
+    data = request.get_json(silent=True)
+    items = data.get("items") if isinstance(data, dict) else None
+    if not isinstance(items, list) or not 1 <= len(items) <= MAX_SUGGESTIONS:
+        return jsonify({"error": "Confirm between 1 and 20 ingredients"}), 400
+
+    try:
+        # Take ingredient locks in the same order as the cooking endpoint.
+        entries = [read_pantry_item(item, "add") for item in items]
+        entries.sort(key=lambda entry: entry[0])
+        with get_db_connection() as conn, conn.cursor() as cursor:
+            try:
+                cursor.execute(
+                    "SELECT detected_ingredients, confirmed_at FROM scans WHERE id = %s FOR UPDATE",
+                    (scan_id,),
+                )
+                scan = cursor.fetchone()
+                if scan is None:
+                    return jsonify({"error": "Scan not found"}), 404
+                if scan[1] is not None:
+                    return jsonify({"message": "Scan already confirmed", "confirmed": True})
+                if not scan[0] or not json.loads(scan[0]):
+                    return jsonify({"error": "This scan has no ingredients to confirm"}), 409
+
+                for item in entries:
+                    save_pantry_stock(cursor, item, "add", scan_id=scan_id)
+                cursor.execute("UPDATE scans SET confirmed_at = CURRENT_TIMESTAMP WHERE id = %s", (scan_id,))
+                conn.commit()
+            except Exception:
+                conn.rollback()
+                raise
+    except PantryError as error:
+        return jsonify({"error": str(error)}), error.status
+    except mysql.connector.Error:
+        app.logger.exception("Could not confirm a photo scan")
+        return jsonify({"error": "Could not confirm the scan"}), 500
+
+    return jsonify({"message": "Scan confirmed", "confirmed": True}), 201
+
+
+@app.route("/api/pantry/history", methods=["GET"])
+def get_pantry_history():
+    as_of = request.args.get("as_of", "")
+    try:
+        day = date.fromisoformat(as_of)
+        offset = int(request.args.get("offset_minutes", "0"))
+        if day.isoformat() != as_of or not -840 <= offset <= 840:
+            raise ValueError
+        # Use the following midnight as an exclusive cutoff, converted to UTC.
+        cutoff = datetime.combine(day + timedelta(days=1), time.min)
+        cutoff += timedelta(minutes=offset)
+    except (ValueError, OverflowError):
+        return jsonify({"error": "Send as_of as YYYY-MM-DD and a valid timezone offset"}), 400
+
+    try:
+        with get_db_connection() as conn, conn.cursor(dictionary=True) as cursor:
+            cursor.execute("SET time_zone = '+00:00'")
+            cursor.execute(
+                "SELECT i.id AS ingredient_id, i.name, h.unit, SUM(h.quantity_delta) AS quantity "
+                "FROM pantry_history h JOIN ingredients i ON i.id = h.ingredient_id "
+                "WHERE h.created_at < %s "
+                "GROUP BY i.id, i.name, h.unit HAVING SUM(h.quantity_delta) > 0 "
+                "ORDER BY i.name, h.unit",
+                (cutoff,),
+            )
+            return jsonify(cursor.fetchall())
+    except mysql.connector.Error:
+        app.logger.exception("Could not reconstruct pantry history")
+        return jsonify({"error": "Could not load pantry history"}), 500
+
+
+@app.route("/api/cook", methods=["POST"])
+def cook_recipe():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Send a JSON object"}), 400
+
+    recipe_id = data.get("recipe_id")
+    servings = data.get("servings")
+    if (type(recipe_id) is not int or not 1 <= recipe_id <= 2147483647
+            or type(servings) is not int or not 1 <= servings <= 2147483647):
+        return jsonify({"error": "recipe_id and servings must be positive integers"}), 400
+
+    try:
+        with get_db_connection() as conn, conn.cursor() as cursor:
+            cursor.execute(
+                "SELECT servings, ingredients, ingredients_raw_str FROM recipes WHERE id = %s",
+                (recipe_id,),
+            )
+            recipe = cursor.fetchone()
+            if recipe is None:
+                return jsonify({"error": "Recipe not found"}), 404
+
+            recipe_servings, stored_names, stored_quantities = recipe
+            names = parse_db_field(stored_names)
+            quantities = parse_db_field(stored_quantities)
+            if not recipe_servings or recipe_servings < 0 or not names or len(names) != len(quantities):
+                return jsonify({"error": "Recipe servings or quantities are incomplete"}), 422
+
+            cursor.execute(
+                "SELECT i.name, i.id FROM recipe_ingredients ri "
+                "JOIN ingredients i ON i.id = ri.ingredient_id WHERE ri.recipe_id = %s",
+                (recipe_id,),
+            )
+            ingredient_ids = dict(cursor.fetchall())
+            ingredients = {}
+            try:
+                for raw_name, raw_quantity in zip(names, quantities):
+                    name = raw_name.strip().lower() if isinstance(raw_name, str) else ""
+                    if name not in ingredient_ids:
+                        raise ValueError("Recipe has an ingredient with no pantry match")
+
+                    ingredient_id = ingredient_ids[name]
+                    if ingredient_id not in ingredients:
+                        ingredients[ingredient_id] = (name, [])
+                    ingredients[ingredient_id][1].append(read_measurement(raw_quantity, name))
+            except ValueError as error:
+                return jsonify({"error": str(error)}), 422
+
+            try:
+                deductions = prepare_deductions(cursor, ingredients, servings, recipe_servings)
+            except ValueError as error:
+                return jsonify({"error": str(error)}), 409
+
+            try:
+                cursor.execute(
+                    "INSERT INTO cooking_events (recipe_id, servings_made) VALUES (%s, %s)",
+                    (recipe_id, servings),
+                )
+                event_id = cursor.lastrowid
+                for ingredient_id, used, unit in deductions:
+                    cursor.execute(
+                        "UPDATE pantry_items SET quantity = quantity - %s WHERE ingredient_id = %s",
+                        (used, ingredient_id),
+                    )
+                    cursor.execute(
+                        "INSERT INTO pantry_history (ingredient_id, change_type, quantity_delta, unit, note) "
+                        "VALUES (%s, 'cook_deduct', %s, %s, %s)",
+                        (ingredient_id, -used, unit, f"Cooking event {event_id}"),
+                    )
+                conn.commit()
+            except Exception:
+                conn.rollback()
+                raise
+    except mysql.connector.Error:
+        app.logger.exception("Could not record cooked recipe")
+        return jsonify({"error": "Could not record the cooked recipe"}), 500
+
+    return jsonify({"message": "Meal recorded", "cooking_event_id": event_id}), 201
 
 
 # Run server on http://localhost:5000

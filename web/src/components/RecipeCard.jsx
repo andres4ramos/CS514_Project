@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import RecipePhoto from "./RecipePhoto";
 import "./RecipeCard.css";
 
-export default function RecipeCard({ recipe }) {
+export default function RecipeCard({ recipe, children }) {
 	return (
 		<Link to={`/recipes/${recipe.id}`} className="recipe-card-link">
 			<Card
@@ -11,17 +11,21 @@ export default function RecipeCard({ recipe }) {
 				title={recipe.name}
 				cover={<RecipePhoto url={recipe.image_url} name={recipe.name} loading="lazy" />}
 			>
-				<h2>Ingredients</h2>
+				{children ?? (
+					<>
+						<h2>Ingredients</h2>
 
-				<ul>
-					{/* Display first 4 ingredients only */}
-					{recipe.ingredients.slice(0, 4).map((ingredient) => (
-						<li key={ingredient}>{ingredient}</li>
-					))}
-				</ul>
+						<ul>
+							{/* Display first 4 ingredients only */}
+							{recipe.ingredients.slice(0, 4).map((ingredient) => (
+								<li key={ingredient}>{ingredient}</li>
+							))}
+						</ul>
 
-				{recipe.ingredients.length > 4 && (
-					<p>+ {recipe.ingredients.length - 4} more ingredients</p>
+						{recipe.ingredients.length > 4 && (
+							<p>+ {recipe.ingredients.length - 4} more ingredients</p>
+						)}
+					</>
 				)}
 			</Card>
 		</Link>

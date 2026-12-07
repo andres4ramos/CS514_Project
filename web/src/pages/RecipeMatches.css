@@ -1,0 +1,19 @@
+.match-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+	gap: 1rem;
+}
+
+.recipe-match {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+
+.recipe-match > .recipe-card-link {
+	flex: 1;
+}
+
+.cook-controls input {
+	width: 6rem;
+}

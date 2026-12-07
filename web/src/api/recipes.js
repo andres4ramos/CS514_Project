@@ -1,6 +1,14 @@
-export const API_BASE_URL = import.meta.env.DEV
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV
 	? "http://127.0.0.1:5000"
-	: "https://spatula-146j.onrender.com";
+	: "https://spatula-146j.onrender.com");
+
+export async function fetchRecipeMatches() {
+	const response = await fetch(`${API_BASE_URL}/api/recipes/match`);
+	if (!response.ok) {
+		throw new Error("Could not load recipe matches.");
+	}
+	return response.json();
+}
 
 export async function fetchRecipes(searchTerm, filters) {
 	const params = new URLSearchParams();

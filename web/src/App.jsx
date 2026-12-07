@@ -2,6 +2,9 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import HomePage from './pages/HomePage';
 import RecipeDetails from "./pages/RecipeDetails";
 import PantryPage from "./pages/PantryPage";
+import PantryHistory from "./pages/PantryHistory";
+import PantryScanner from "./pages/PantryScanner";
+import RecipeMatches from "./pages/RecipeMatches";
 import AboutUsPage from "./pages/AboutUsPage";
 import BlogPage from "./pages/BlogPage";
 import OverviewPage from "./pages/OverviewPage";
@@ -17,6 +20,9 @@ function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/recipes/:id" element={<RecipeDetails />} />
         <Route path="/pantry" element={<PantryPage />} />
+        <Route path="/pantry/history" element={<PantryHistory />} />
+        <Route path="/pantry/scan" element={<PantryScanner />} />
+        <Route path="/matches" element={<RecipeMatches />} />
         <Route path="/about" element ={<AboutUsPage />} />
         <Route path="/overview" element={<OverviewPage />} />
         <Route path="/blog" element={<BlogPage />} />

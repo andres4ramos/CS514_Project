@@ -2,6 +2,7 @@ import { useParams, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { fetchRecipeById } from "../api/recipes";
 import RecipePhoto from "../components/RecipePhoto";
+import CookButton from "../components/CookButton";
 import "./RecipeDetails.css";
 
 export default function RecipeDetails() {
@@ -28,6 +29,7 @@ export default function RecipeDetails() {
 			{recipe.servings != null && <p>Servings: {recipe.servings}</p>}
 			<RecipePhoto url={recipe.image_url} name={recipe.name} />
 			<p>{recipe.description}</p>
+			<CookButton key={recipe.id} recipe={recipe} />
 
 			<section className="recipe-section">
 				<h2>Ingredients</h2>

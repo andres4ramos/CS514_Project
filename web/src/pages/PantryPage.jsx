@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchPantry, findIngredients, savePantryItem } from "../api/pantry";
 import NavBar from "../components/NavBar";
+import IngredientSelect from "../components/IngredientSelect";
 import PantryReview from "../components/PantryReview";
 import "./PantryPage.css";
 
@@ -62,6 +64,8 @@ export default function PantryPage() {
 			setError(err.message);
 		} finally {
 			await queryClient.invalidateQueries({ queryKey: ["pantry"] });
+			await queryClient.invalidateQueries({ queryKey: ["recipe-matches"] });
+			await queryClient.invalidateQueries({ queryKey: ["pantry-history"] });
 			setSaving(false);
 		}
 	}
@@ -74,6 +78,8 @@ export default function PantryPage() {
 		try {
 			await savePantryItem(edit, "correct");
 			await queryClient.invalidateQueries({ queryKey: ["pantry"] });
+			await queryClient.invalidateQueries({ queryKey: ["recipe-matches"] });
+			await queryClient.invalidateQueries({ queryKey: ["pantry-history"] });
 			setEdit(null);
 			setMessage("Inventory updated.");
 		} catch (err) {
@@ -88,6 +94,7 @@ export default function PantryPage() {
 			<NavBar />
 			<main className="pantry-page">
 				<h1>Pantry</h1>
+				<Link to="/pantry/history">View pantry history</Link>
 				{error && <p role="alert">{error}</p>}
 				{message && <p role="status">{message}</p>}
 				<section aria-labelledby="inventory-title">
@@ -144,10 +151,9 @@ export default function PantryPage() {
 								}} />
 							</label>
 							<label>Ingredient
-								<select required value={ingredientId} onChange={(event) => setIngredientId(event.target.value)}>
-									<option value="">Choose an ingredient</option>
-									{ingredients.data?.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-								</select>
+								<IngredientSelect items={ingredients.data ?? []} disabled={saving}
+									value={ingredientId ? Number(ingredientId) : undefined}
+									onChange={(id) => setIngredientId(String(id))} />
 							</label>
 							<label>Quantity
 								<input type="number" required min="0.01" max="99999999.99" step="0.01"
@@ -167,8 +173,7 @@ export default function PantryPage() {
 					onRemove={(index) => setReviewItems(reviewItems.filter((_, position) => position !== index))} />
 
 				<div className="pantry-upload">
-					<button type="button" disabled aria-describedby="scan-note">Upload photo</button>
-					<span id="scan-note">Photo scanning is coming in Step 15.</span>
+					<Link className="pantry-upload-button" to="/pantry/scan">Upload photo</Link>
 				</div>
 			</main>
 		</>
