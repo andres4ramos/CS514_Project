@@ -1,23 +1,46 @@
-.recipe-details {
-	padding: 5%;
+.recipe-detail-content {
+  display: grid;
+  gap: var(--space-24);
+  max-width: 52rem;
+  margin: var(--space-24) auto 0;
+}
+
+.recipe-detail-content > .fluent-button {
+  justify-self: start;
+}
+
+.recipe-detail-content h1 {
+  margin: 0 0 var(--space-4);
+  font: 600 28px/1.3 var(--font-sans);
+  letter-spacing: normal;
+}
+
+.recipe-servings {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
 }
 
 .recipe-details .recipe-photo {
-	max-width: 52rem;
-	border-radius: 0.75rem;
+  border-radius: var(--radius-card);
 }
 
 .recipe-section {
-	margin-top: 3%;
+  padding: var(--space-24);
 }
 
-.back-link { 
-	display: inline-block; 
-	margin-bottom: 2%; 
-	color: var(--accent); 
-	text-decoration: none; 
+.recipe-section h2 {
+  margin-bottom: var(--space-12);
+  font: 600 20px/1.3 var(--font-sans);
 }
 
-.back-link:hover { 
-	text-decoration: underline; 
+.recipe-section :is(ul, ol) {
+  margin: 0;
+  padding-inline-start: var(--space-24);
+}
+
+.recipe-section li + li {
+  margin-top: var(--space-4);
 }

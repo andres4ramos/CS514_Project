@@ -11,6 +11,14 @@
   text-align: center;
 }
 
+#root :is(.recipe-grid .recipe-card, .recipe-section) {
+  background: var(--color-acrylic);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: var(--radius-card);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04), 0 8px 16px rgba(0, 0, 0, 0.08);
+}
+
 #root .fluent-button,
 #root input[type='file']::file-selector-button {
   display: inline-block;
