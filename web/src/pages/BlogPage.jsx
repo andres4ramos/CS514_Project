@@ -1,11 +1,9 @@
-import NavBar from "../components/NavBar";
 import "./BlogPage.css";
 
 export default function BlogPage() {
 
 	return (
 		<div className="blog-page">
-			<NavBar/>
 			<h1>Blog</h1>
 			<div className="paragraph1">
 				<h3>Chau Pham</h3>

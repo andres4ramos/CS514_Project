@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchPantry, findIngredients, savePantryItem } from "../api/pantry";
-import NavBar from "../components/NavBar";
 import IngredientSelect from "../components/IngredientSelect";
 import PantryReview from "../components/PantryReview";
 import PantryNotes from "../components/PantryNotes";
@@ -93,7 +92,6 @@ export default function PantryPage() {
 
 	return (
 		<>
-			<NavBar />
 			<main className="pantry-page">
 				<h1>Pantry</h1>
 				{error && <p role="alert">{error}</p>}

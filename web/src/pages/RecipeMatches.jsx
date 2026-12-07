@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { fetchRecipeMatches } from "../api/recipes";
-import NavBar from "../components/NavBar";
 import RecipePhoto from "../components/RecipePhoto";
 import CookButton from "../components/CookButton";
 import "./RecipeMatches.css";
@@ -42,7 +41,6 @@ export default function RecipeMatches() {
 
 	return (
 		<>
-			<NavBar />
 			<main className="home-page recipe-matches">
 				<h1>Recipe matches</h1>
 				{isPending && <p className="matches-message" role="status">Finding matches...</p>}

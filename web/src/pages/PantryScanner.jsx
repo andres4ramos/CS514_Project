@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { confirmPantryScan, uploadPantryPhoto } from "../api/pantry";
-import NavBar from "../components/NavBar";
 import PantryReview from "../components/PantryReview";
 import ScanIngredient from "../components/ScanIngredient";
 import "./PantryPage.css";
@@ -69,7 +68,6 @@ export default function PantryScanner() {
 
 	return (
 		<>
-			<NavBar />
 			<main className="pantry-page">
 				<Link className="fluent-button secondary pantry-back" to="/pantry">Back to pantry and manual entry</Link>
 				<section className="pantry-card" aria-labelledby="scan-title">

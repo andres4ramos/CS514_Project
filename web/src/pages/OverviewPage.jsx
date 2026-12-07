@@ -1,10 +1,8 @@
-import NavBar from "../components/NavBar";
 import "./OverviewPage.css"
 
 export default function OverviewPage() {
 	return (
 		<div className="overview-page">
-			<NavBar/>
 			<div className="overview-header">
 				<h1>Overview & Instructions</h1>
 				<p>This space was made for you to learn more about Spatula's recipe website and how to use it.

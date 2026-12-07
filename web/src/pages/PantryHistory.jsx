@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { fetchPantryHistory } from "../api/pantry";
-import NavBar from "../components/NavBar";
 import { formatPantryQuantity } from "../pantryFormatting";
 import "./PantryPage.css";
 
@@ -25,7 +24,6 @@ export default function PantryHistory() {
 
 	return (
 		<>
-			<NavBar />
 			<main className="pantry-page">
 				<Link className="fluent-button secondary pantry-back" to="/pantry">Back to pantry</Link>
 				<h1>Pantry history</h1>

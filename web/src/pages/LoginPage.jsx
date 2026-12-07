@@ -1,10 +1,8 @@
-import NavBar from "../components/NavBar";
 import "./LoginPage.css";
 
 export default function LoginPage() {
 	return (
 		<div className="login-page">
-			<NavBar/>
 			<div className="login-header">
 				<h1>Spatula</h1>
 				<h2>Sign in or Create an Account</h2>

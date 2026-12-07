@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchRecipeById } from "../api/recipes";
 import RecipePhoto from "../components/RecipePhoto";
 import CookButton from "../components/CookButton";
-import NavBar from "../components/NavBar";
 import "./RecipeDetails.css";
 
 export default function RecipeDetails() {
@@ -27,7 +26,6 @@ export default function RecipeDetails() {
 
 	return (
 		<div className="recipe-details">
-			<NavBar />
 			<main className="recipe-detail-content">
 				<Link to="/" className="fluent-button secondary">&#8592; Back to recipes</Link>
 				{content}

@@ -11,6 +11,7 @@ import OverviewPage from "./pages/OverviewPage";
 import LoginPage from "./pages/LoginPage";
 import SourceCodePage from "./pages/SourceCodePage";
 import UserPage from "./pages/UserPage";
+import NavBar from "./components/NavBar";
 import SiteFooter from "./components/SiteFooter";
 import './App.css'
 import './chrome.css'
@@ -18,6 +19,7 @@ import './chrome.css'
 function App() {
   return (
     <BrowserRouter>
+      <NavBar />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/recipes/:id" element={<RecipeDetails />} />

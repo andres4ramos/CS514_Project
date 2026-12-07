@@ -35,6 +35,7 @@
 
   color-scheme: light;
   font: 14px/1.55 var(--font-sans);
+  scrollbar-gutter: stable both-edges;
 }
 
 *, *::before, *::after {

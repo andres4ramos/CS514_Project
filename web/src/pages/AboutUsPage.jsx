@@ -1,11 +1,9 @@
-import NavBar from "../components/NavBar";
 import "./AboutUsPage.css";
 
 export default function AboutUsPage() {
 
 	return (
 		<div className="about-page">
-			<NavBar/>
 			<h1>About Us</h1>
 			<div className ="mission">
 				<h3>Our Mission</h3>
