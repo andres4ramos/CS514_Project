@@ -2,6 +2,11 @@
 	padding: 5%;
 }
 
+.recipe-details .recipe-photo {
+	max-width: 52rem;
+	border-radius: 0.75rem;
+}
+
 .recipe-section {
 	margin-top: 3%;
 }

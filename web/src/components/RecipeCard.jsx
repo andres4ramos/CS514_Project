@@ -1,11 +1,16 @@
 import { Card } from "antd";
 import { Link } from "react-router-dom";
+import RecipePhoto from "./RecipePhoto";
 import "./RecipeCard.css";
 
 export default function RecipeCard({ recipe }) {
 	return (
 		<Link to={`/recipes/${recipe.id}`} className="recipe-card-link">
-			<Card className="recipe-card" title={recipe.name}>
+			<Card
+				className="recipe-card"
+				title={recipe.name}
+				cover={<RecipePhoto url={recipe.image_url} name={recipe.name} loading="lazy" />}
+			>
 				<h2>Ingredients</h2>
 
 				<ul>

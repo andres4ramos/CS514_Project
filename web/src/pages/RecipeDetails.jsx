@@ -1,6 +1,7 @@
 import { useParams, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { fetchRecipeById } from "../api/recipes";
+import RecipePhoto from "../components/RecipePhoto";
 import "./RecipeDetails.css";
 
 export default function RecipeDetails() {
@@ -20,6 +21,7 @@ export default function RecipeDetails() {
 			<Link to="/" className="back-link">&#8592; Back to recipes </Link>
 
 			<h1>{recipe.name}</h1>
+			<RecipePhoto url={recipe.image_url} name={recipe.name} />
 			<p>{recipe.description}</p>
 
 			<section className="recipe-section">
