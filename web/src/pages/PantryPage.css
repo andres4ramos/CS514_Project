@@ -2,29 +2,20 @@
 	max-width: 880px;
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	gap: var(--space-24);
-	padding-block: var(--space-24);
-}
-
-.pantry-page > h1 {
-	margin: 0;
+	padding-block: var(--space-32);
 }
 
 .pantry-card {
 	min-width: 0;
-	padding: var(--space-24);
 }
 
 .pantry-card :is(h1, h2) {
 	margin: 0 0 var(--space-4);
-	color: var(--text-main);
-	font: 600 20px/1.3 var(--font-sans);
-	letter-spacing: normal;
 }
 
 .pantry-help {
 	color: var(--text-muted);
-	font-size: 14px;
+
 }
 
 .pantry-card > .pantry-help:not(:last-child), .pantry-card-header {
@@ -35,7 +26,7 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: var(--space-12);
+	gap: var(--space-16);
 }
 
 .pantry-card-header, .pantry-row-title {
@@ -55,7 +46,7 @@
 .pantry-inventory li {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) auto;
-	gap: var(--space-12);
+	gap: var(--space-16);
 	padding-block: var(--space-12);
 }
 
@@ -78,20 +69,20 @@
 
 .pantry-stock-quantity small {
 	display: block;
-	font-size: 12px;
+
 }
 
 .pantry-edit-form {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	gap: var(--space-12);
+	gap: var(--space-16);
 }
 
 .pantry-edit-fields {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: start;
-	gap: var(--space-12);
+	gap: var(--space-16);
 }
 
 .pantry-edit-fields > .pantry-field {
@@ -107,6 +98,12 @@
 	min-width: 0;
 }
 
+.pantry-unit-field {
+	display: grid;
+	min-width: 0;
+	gap: var(--space-8);
+}
+
 .pantry-field {
 	display: grid;
 	gap: var(--space-4);
@@ -115,8 +112,7 @@
 
 .pantry-field > :is(span, label), .pantry-history-table thead th {
 	color: var(--text-muted);
-	font-size: 12px;
-	font-weight: 600;
+	font: 400 var(--type-xs) var(--font-sans);
 	letter-spacing: 0.02em;
 	text-transform: uppercase;
 }
@@ -128,7 +124,7 @@
 
 .pantry-entry, .pantry-review-fields {
 	display: grid;
-	gap: var(--space-12);
+	gap: var(--space-16);
 	min-width: 0;
 	margin: 0;
 	padding: 0;
@@ -161,19 +157,13 @@
 	margin-bottom: var(--space-8);
 }
 
-.pantry-row-title h3 {
-	margin: 0;
-	font-size: 14px;
-	font-weight: 600;
-}
-
 .pantry-remove {
 	padding: var(--space-4) var(--space-8);
 	border: 0;
 	border-radius: var(--radius-button);
 	background: transparent;
 	color: var(--text-muted);
-	font: 600 14px/1.55 var(--font-sans);
+	font: 400 var(--type-sm) var(--font-sans);
 	cursor: pointer;
 }
 
@@ -190,7 +180,6 @@
 .pantry-history-table {
 	width: 100%;
 	border-collapse: collapse;
-	font-size: 14px;
 	text-align: left;
 }
 
@@ -203,10 +192,6 @@
 	padding-inline-start: var(--space-12);
 	text-align: right;
 	font-variant-numeric: tabular-nums;
-}
-
-.pantry-history-table th[scope='row'] {
-	font-weight: 400;
 }
 
 .pantry-scan-form {
@@ -227,20 +212,26 @@
 	overflow: hidden;
 }
 
-.pantry-photo-input:focus-visible + label {
-	outline: 2px solid var(--color-fluent-blue);
-	outline-offset: 2px;
+#pantry-photo-label {
+	display: flex;
+	align-items: center;
+	min-height: var(--target-size);
+}
+
+#root .pantry-photo-input:focus + label {
+	outline: var(--focus-ring);
+	outline-offset: var(--focus-offset);
+	transition: none;
 }
 
 #root .pantry-photo-input:disabled + label {
 	opacity: 0.55;
-	transform: none;
 	cursor: not-allowed;
 }
 
 .pantry-filename {
 	min-width: 0;
-	font-size: 14px;
+
 }
 
 .pantry-photo-preview {
@@ -254,32 +245,11 @@
 	margin-top: var(--space-16);
 	padding: var(--space-12) var(--space-16);
 	border-left: 3px solid var(--color-error);
-	background: white;
 }
 
 .pantry-error strong {
 	color: var(--color-error);
-	font-weight: 600;
-}
 
-.pantry-ingredient-flyout.ant-select-dropdown {
-	background: rgba(255, 255, 255, 0.85);
-	backdrop-filter: blur(30px);
-	border: 1px solid rgba(255, 255, 255, 0.4);
-	border-radius: var(--radius-card);
-	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-}
-
-.pantry-ingredient-flyout.ant-select-dropdown .ant-select-item-option {
-	height: 36px;
-	min-height: 36px;
-	align-items: center;
-	border-left: 3px solid transparent;
-}
-
-.pantry-ingredient-flyout.ant-select-dropdown :is(.ant-select-item-option:hover, .ant-select-item-option-active) {
-	background: rgba(255, 255, 255, 0.5);
-	border-left-color: var(--color-fluent-blue);
 }
 
 @media (max-width: 480px) {

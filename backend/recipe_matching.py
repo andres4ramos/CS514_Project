@@ -49,3 +49,15 @@ def recipe_ingredient_rows(cursor, recipe_ids, ingredient_ids):
         (*pantry_ids, *recipe_ids),
     )
     return cursor.fetchall()
+
+
+def recipe_measurement_rows(cursor, recipe_ids):
+    if not recipe_ids:
+        return []
+
+    placeholders = ", ".join(["%s"] * len(recipe_ids))
+    cursor.execute(
+        f"SELECT id, ingredients, ingredients_raw_str FROM recipes WHERE id IN ({placeholders})",
+        tuple(recipe_ids),
+    )
+    return cursor.fetchall()

@@ -2,9 +2,12 @@ import { Select, Space } from "antd";
 
 export default function TagFilters({ filters, onFilterChange }) {
 	return (
-		<Space wrap>
+		<Space wrap size={16}>
 			<Select
+				classNames={{ popup: { root: "fluent-surface bg-white/70 backdrop-blur-xl shadow-xl rounded-xl" } }}
+				listItemHeight={44}
 				placeholder="Meal Type"
+				aria-label="Meal Type"
 				allowClear
 				value={filters.mealType || undefined}
 				onChange={(value) => onFilterChange("mealType", value)}
@@ -17,7 +20,10 @@ export default function TagFilters({ filters, onFilterChange }) {
 			/>
 
 			<Select
+				classNames={{ popup: { root: "fluent-surface bg-white/70 backdrop-blur-xl shadow-xl rounded-xl" } }}
+				listItemHeight={44}
 				placeholder="Preparation Time"
+				aria-label="Preparation Time"
 				allowClear
 				value={filters.prepTime || undefined}
 				onChange={(value) => onFilterChange("prepTime", value)}
@@ -29,7 +35,10 @@ export default function TagFilters({ filters, onFilterChange }) {
 			/>
 
 			<Select
+				classNames={{ popup: { root: "fluent-surface bg-white/70 backdrop-blur-xl shadow-xl rounded-xl" } }}
+				listItemHeight={44}
 				placeholder="Dietary Preference"
+				aria-label="Dietary Preference"
 				allowClear
 				value={filters.dietary || undefined}
 				onChange={(value) => onFilterChange("dietary", value)}

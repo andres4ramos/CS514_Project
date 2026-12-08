@@ -4,8 +4,8 @@
 	display: grid;
 	place-items: center;
 	overflow: hidden;
-	background: var(--bg);
-	color: var(--text);
+	background: var(--surface-page);
+	color: var(--text-muted);
 }
 
 .recipe-photo img {

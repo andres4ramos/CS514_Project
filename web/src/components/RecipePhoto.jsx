@@ -15,7 +15,7 @@ export default function RecipePhoto({ url, name, loading }) {
 					onError={() => setFailedUrl(source)}
 				/>
 			) : (
-				<span>Photo unavailable</span>
+				<span className="text-xs font-normal">Photo unavailable</span>
 			)}
 		</div>
 	);

@@ -37,7 +37,7 @@ export default function ScanIngredient({ item, saving, onChange }) {
 			</label>
 			<PantryNotes note={item.note} />
 			{results.isError && <p className="pantry-review-wide" role="alert">Could not search the ingredient catalog.</p>}
-			{results.data?.length === 0 && <p className="pantry-help pantry-review-wide">No ingredients match that search.</p>}
+			{results.data?.length === 0 && <p className="pantry-help text-xs font-normal pantry-review-wide">No ingredients match that search.</p>}
 		</fieldset>
 	);
 }

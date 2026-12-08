@@ -1,25 +1,24 @@
 .navbar {
   width: 100%;
   padding: var(--space-16) var(--space-24);
-  background: white;
 }
 
 .navbar nav {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: var(--space-12) var(--space-24);
+  gap: var(--space-16);
   text-align: center;
 }
 
 .navbar a {
   color: var(--text-main);
-  font-size: 14px;
-  font-weight: 600;
+  justify-content: center;
+  padding-inline: var(--space-4);
 }
 
 .navbar a[aria-current='page'] {
-  color: var(--color-fluent-blue);
+  color: var(--color-deep-blue);
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: var(--space-4);

@@ -1,9 +1,16 @@
-.overview-page{
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  min-height: 93vh;
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 24px;
+.overview-page section > p + p {
+	margin-top: var(--space-16);
+}
+
+.overview-header {
+	display: grid;
+	gap: var(--space-16);
+}
+
+.overview-header > :is(h1, p) {
+	max-width: 800px;
+}
+
+.overview-page section > .fluent-button {
+	margin-top: var(--space-16);
 }

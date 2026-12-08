@@ -61,6 +61,44 @@ def read_measurement(text, name):
     raise ValueError(f"No usable unit for {name}")
 
 
+def collect_recipe_measurements(names, quantities, ingredient_ids):
+    if not names or len(names) != len(quantities):
+        raise ValueError("Recipe quantities are incomplete")
+
+    ingredients = {}
+    for raw_name, raw_quantity in zip(names, quantities):
+        name = raw_name.strip().lower() if isinstance(raw_name, str) else ""
+        if name not in ingredient_ids:
+            raise ValueError("Recipe has an ingredient with no pantry match")
+
+        ingredient_id = ingredient_ids[name]
+        if ingredient_id not in ingredients:
+            ingredients[ingredient_id] = (name, [])
+        ingredients[ingredient_id][1].append(read_measurement(raw_quantity, name))
+    return ingredients
+
+
+def display_unit(unit):
+    name = standard_unit(unit)
+    return f"{name}s" if name in UNITS and name != "each" else name
+
+
+def recipe_unit_issue(names, quantities, ingredient_ids, pantry_units):
+    try:
+        ingredients = collect_recipe_measurements(names, quantities, ingredient_ids)
+    except ValueError as error:
+        return f"Cannot check recipe units: {error}"
+
+    for ingredient_id, (name, measurements) in ingredients.items():
+        unit = pantry_units.get(ingredient_id)
+        for _, recipe_unit in measurements:
+            if not unit:
+                return f"Unit mismatch: pantry has no unit for {name}, this recipe needs {display_unit(recipe_unit)}"
+            if standard_unit(unit) != recipe_unit:
+                return f"Unit mismatch: pantry has {display_unit(unit)}, this recipe needs {display_unit(recipe_unit)}"
+    return None
+
+
 def prepare_deductions(cursor, ingredients, servings, recipe_servings):
     deductions = []
     for ingredient_id in sorted(ingredients):

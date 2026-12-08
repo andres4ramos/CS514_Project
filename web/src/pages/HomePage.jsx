@@ -41,11 +41,11 @@ export default function HomePage() {
 
 		<div className="home-page">
 			<div className="home-header">
-				<h1>Recipes</h1>
+				<h1 className="text-3xl font-semibold">Recipes</h1>
 				<SearchBar onSearch={handleSearch} />
 			</div>
 
-			<div className="home-body">
+			<div className="home-body gap-8">
 				<div className="filter">
 					<TagFilters filters={filters} onFilterChange={handleFilterChange} />
 				</div>
@@ -54,8 +54,8 @@ export default function HomePage() {
 					{isError && <p role="alert">Unable to load recipes.</p>}
 					{data && !isError && (
 						<>
-							<p className="recipe-count">{data.total} recipes</p>
-							<div className="recipe-grid">
+							<p className="recipe-count text-xs font-normal">{data.total} recipes</p>
+							<div className="recipe-grid gap-4">
 								{data.recipes.map(recipe => (
 									<RecipeCard key={recipe.id} recipe={recipe} />
 								))}

@@ -1,0 +1,58 @@
+/* Fluent utilities used by the markup and the shared control styles. */
+:root {
+  --type-sm: 0.875rem / 1.5;
+  --type-xs: 0.75rem / 1.3333;
+}
+
+.text-5xl { font-size: 3rem; line-height: 1; }
+.text-3xl { font-size: 1.875rem; line-height: 1.2; }
+.text-xl { font-size: 1.25rem; line-height: 1.4; }
+.text-base { font-size: 1rem; line-height: 1.5; }
+.text-sm { font-size: 0.875rem; line-height: 1.5; }
+.text-xs { font-size: 0.75rem; line-height: 1.3333; }
+
+.font-light { font-weight: 300; }
+.font-normal { font-weight: 400; }
+.font-semibold { font-weight: 600; }
+
+:root .bg-white\/70 { background: var(--color-acrylic); }
+.backdrop-blur-xl { backdrop-filter: blur(24px); }
+.shadow-sm { box-shadow: var(--shadow-sm); }
+.shadow-md { box-shadow: var(--shadow-md); }
+.shadow-lg { box-shadow: var(--shadow-lg); }
+.shadow-xl { box-shadow: var(--shadow-xl); }
+.rounded-lg { border-radius: var(--radius-card); }
+.rounded-xl { border-radius: var(--radius-dialog); }
+.p-6 { padding: var(--space-24); }
+.gap-4 { gap: var(--space-16); }
+.gap-8 { gap: var(--space-32); }
+
+.fluent-surface {
+  border: 1px solid rgb(255 255 255 / 35%);
+}
+
+#root .hover\:border-white\/60:hover,
+#root .group:hover .group-hover\:border-white\/60,
+#root .group:focus-within .group-hover\:border-white\/60 {
+  border-color: rgb(255 255 255 / 60%);
+  box-shadow: var(--shadow-md);
+}
+
+#root > .document-page {
+  display: grid;
+  align-content: start;
+  gap: var(--space-32);
+  padding-block: var(--space-32);
+}
+
+.document-page .fluent-surface > :is(h2, h3, h4):not(:first-child) {
+  margin-top: var(--space-16);
+}
+
+.document-page .fluent-surface > :is(h2, h3, h4) {
+  margin-bottom: var(--space-8);
+}
+
+.document-page embed {
+  display: block;
+}

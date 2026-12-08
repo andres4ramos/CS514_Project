@@ -5,13 +5,13 @@ from hashlib import sha256
 import mysql.connector
 from werkzeug.exceptions import RequestEntityTooLarge
 from db import get_db_connection
-from cooking import prepare_deductions, read_measurement
+from cooking import collect_recipe_measurements, prepare_deductions, recipe_unit_issue
 from pantry import PantryError, read_pantry_item, save_pantry_stock
 from scanner import (
     MAX_PHOTO_BYTES, MAX_SUGGESTIONS, VisionUnavailable,
     catalog_suggestions, detect_ingredients, read_photo,
 )
-from recipe_matching import rank_recipes, recipe_ingredient_rows
+from recipe_matching import rank_recipes, recipe_ingredient_rows, recipe_measurement_rows
 import ast
 import json
 
@@ -123,17 +123,21 @@ def get_recipes():
 def match_recipes():
     try:
         with get_db_connection() as conn, conn.cursor(dictionary=True) as cursor:
-            cursor.execute("SELECT ingredient_id FROM pantry_items WHERE quantity > 0")
-            pantry_ids = [row["ingredient_id"] for row in cursor.fetchall()]
+            cursor.execute("SELECT ingredient_id, unit FROM pantry_items WHERE quantity > 0")
+            pantry_units = {row["ingredient_id"]: row["unit"] for row in cursor.fetchall()}
+            pantry_ids = list(pantry_units)
             if not pantry_ids:
                 return jsonify({"pantry_empty": True, "recipes": []})
 
             recipes = rank_recipes(cursor, pantry_ids)
             recipes_by_id = {}
+            complete_ingredients = {}
             for recipe in recipes:
                 recipe["have"] = []
                 recipe["missing"] = []
                 recipes_by_id[recipe["id"]] = recipe
+                if recipe["missing_count"] == 0:
+                    complete_ingredients[recipe["id"]] = {}
 
             rows = recipe_ingredient_rows(cursor, list(recipes_by_id), pantry_ids)
             for row in rows:
@@ -142,6 +146,17 @@ def match_recipes():
                     recipe["missing"].append(row["name"])
                 else:
                     recipe["have"].append(row["name"])
+                    if row["recipe_id"] in complete_ingredients:
+                        complete_ingredients[row["recipe_id"]][row["name"]] = row["ingredient_id"]
+
+            for row in recipe_measurement_rows(cursor, complete_ingredients):
+                recipe_id = row["id"]
+                recipes_by_id[recipe_id]["cook_block_reason"] = recipe_unit_issue(
+                    parse_db_field(row["ingredients"]),
+                    parse_db_field(row["ingredients_raw_str"]),
+                    complete_ingredients[recipe_id],
+                    pantry_units,
+                )
 
             return jsonify({"pantry_empty": False, "recipes": recipes})
     except mysql.connector.Error:
@@ -393,17 +408,8 @@ def cook_recipe():
                 (recipe_id,),
             )
             ingredient_ids = dict(cursor.fetchall())
-            ingredients = {}
             try:
-                for raw_name, raw_quantity in zip(names, quantities):
-                    name = raw_name.strip().lower() if isinstance(raw_name, str) else ""
-                    if name not in ingredient_ids:
-                        raise ValueError("Recipe has an ingredient with no pantry match")
-
-                    ingredient_id = ingredient_ids[name]
-                    if ingredient_id not in ingredients:
-                        ingredients[ingredient_id] = (name, [])
-                    ingredients[ingredient_id][1].append(read_measurement(raw_quantity, name))
+                ingredients = collect_recipe_measurements(names, quantities, ingredient_ids)
             except ValueError as error:
                 return jsonify({"error": str(error)}), 422
 
@@ -419,10 +425,22 @@ def cook_recipe():
                 )
                 event_id = cursor.lastrowid
                 for ingredient_id, used, unit in deductions:
+                    # prepare_deductions already locked and checked this stock row.
                     cursor.execute(
-                        "UPDATE pantry_items SET quantity = quantity - %s WHERE ingredient_id = %s",
-                        (used, ingredient_id),
+                        "SELECT quantity FROM pantry_items WHERE ingredient_id = %s",
+                        (ingredient_id,),
                     )
+                    remaining = cursor.fetchone()[0] - used
+                    if remaining == 0:
+                        cursor.execute(
+                            "DELETE FROM pantry_items WHERE ingredient_id = %s",
+                            (ingredient_id,),
+                        )
+                    else:
+                        cursor.execute(
+                            "UPDATE pantry_items SET quantity = quantity - %s WHERE ingredient_id = %s",
+                            (used, ingredient_id),
+                        )
                     cursor.execute(
                         "INSERT INTO pantry_history (ingredient_id, change_type, quantity_delta, unit, note) "
                         "VALUES (%s, 'cook_deduct', %s, %s, %s)",

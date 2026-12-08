@@ -18,7 +18,7 @@ function PhotoPreview({ photo }) {
 }
 
 function ScanError({ message }) {
-	return <div className="pantry-error" role="alert"><strong>Error</strong> {message}</div>;
+	return <div className="pantry-error fluent-surface bg-white/70 backdrop-blur-xl shadow-md rounded-lg" role="alert"><strong className="text-base font-normal">Error</strong> {message}</div>;
 }
 
 export default function PantryScanner() {
@@ -68,11 +68,11 @@ export default function PantryScanner() {
 
 	return (
 		<>
-			<main className="pantry-page">
+			<main className="pantry-page gap-8">
 				<Link className="fluent-button secondary pantry-back" to="/pantry">Back to pantry and manual entry</Link>
-				<section className="pantry-card" aria-labelledby="scan-title">
-					<h1 id="scan-title">Scan a pantry photo</h1>
-					<p className="pantry-help">Detections are suggestions — you confirm everything before it is saved.</p>
+				<section className="pantry-card fluent-surface bg-white/70 backdrop-blur-xl shadow-sm rounded-lg p-6" aria-labelledby="scan-title">
+					<h1 className="text-3xl font-semibold" id="scan-title">Scan a pantry photo</h1>
+					<p className="pantry-help text-xs font-normal">Detections are suggestions — you confirm everything before it is saved.</p>
 					<form className="pantry-scan-form" onSubmit={scanPhoto}>
 						<div className="pantry-field">
 							<label id="pantry-photo-label" htmlFor="pantry-photo">Pantry or grocery photo</label>
@@ -81,17 +81,17 @@ export default function PantryScanner() {
 									required disabled={busy} aria-labelledby="pantry-photo-label"
 									onChange={(event) => setPhoto(event.target.files[0] ?? null)} />
 								<label className="fluent-button secondary" htmlFor="pantry-photo">Choose photo</label>
-								<span className="pantry-filename">{photo?.name ?? "No photo chosen"}</span>
+								<span className="pantry-filename text-sm font-normal">{photo?.name ?? "No photo chosen"}</span>
 							</div>
 						</div>
-						<p className="pantry-help">JPEG, PNG, or WebP up to 5 MB. The photo is sent to OpenRouter to identify ingredients.</p>
+						<p className="pantry-help text-xs font-normal">JPEG, PNG, or WebP up to 5 MB. The photo is sent to OpenRouter to identify ingredients.</p>
 						{photo && <PhotoPreview photo={photo} />}
 						<button className="fluent-button" type="submit" disabled={busy || !photo}>
 							{upload.isPending ? "Scanning..." : "Scan photo"}
 						</button>
 					</form>
 					{upload.isError && <ScanError message={upload.error.message} />}
-					{upload.isSuccess && upload.data.suggestions.length === 0 && <p className="pantry-help">No ingredients detected. Try manual entry.</p>}
+					{upload.isSuccess && upload.data.suggestions.length === 0 && <p className="pantry-help text-xs font-normal">No ingredients detected. Try manual entry.</p>}
 					{confirm.isError && <ScanError message={confirm.error.message} />}
 					{confirm.isSuccess && <p role="status">Scan confirmed and pantry updated. <Link to="/pantry">View pantry</Link></p>}
 				</section>

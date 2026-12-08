@@ -26,7 +26,7 @@ export default function RecipeDetails() {
 
 	return (
 		<div className="recipe-details">
-			<main className="recipe-detail-content">
+			<main className="recipe-detail-content gap-8">
 				<Link to="/" className="fluent-button secondary">&#8592; Back to recipes</Link>
 				{content}
 			</main>
@@ -43,15 +43,15 @@ function RecipeContent({ recipe }) {
 	return (
 		<>
 			<header>
-				<h1>{recipe.name}</h1>
-				{recipe.servings != null && <p className="recipe-servings">Servings: {recipe.servings}</p>}
+				<h1 className="text-3xl font-semibold">{recipe.name}</h1>
+				{recipe.servings != null && <p className="recipe-servings text-xs font-normal">Servings: {recipe.servings}</p>}
 			</header>
 			<RecipePhoto url={recipe.image_url} name={recipe.name} />
 			{description && description !== "Delhi, India" && <p>{description}</p>}
 			<CookButton key={recipe.id} recipe={recipe} />
 
-			<section className="recipe-section">
-				<h2>Ingredients</h2>
+			<section className="recipe-section fluent-surface bg-white/70 backdrop-blur-xl shadow-sm rounded-lg p-6 text-base font-normal">
+				<h2 className="text-xl font-semibold">Ingredients</h2>
 				<ul className="recipe-ingredients">
 					{ingredients.map((ingredient, index) => (
 						<li key={index}>{ingredient}</li>
@@ -59,8 +59,8 @@ function RecipeContent({ recipe }) {
 				</ul>
 			</section>
 
-			<section className="recipe-section">
-				<h2>Steps</h2>
+			<section className="recipe-section fluent-surface bg-white/70 backdrop-blur-xl shadow-sm rounded-lg p-6 text-base font-normal">
+				<h2 className="text-xl font-semibold">Steps</h2>
 				<ol className="recipe-steps">
 					{recipe.steps.map((step, index) => (
 						<li key={index}>{step}</li>

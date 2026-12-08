@@ -1,15 +1,17 @@
+@import './fluent.css';
+
 :root {
   --color-fluent-blue: #0078d4;
   --color-deep-blue: #106ebe;
-  --color-acrylic: rgba(255, 255, 255, 0.70);
-  --color-caution: #ffb900;
-  --color-error: #e81123;
-  --color-success: #00cc6a;
+  --color-acrylic: rgb(255 255 255 / 70%);
+  --color-error: #ad1d2a;
+  --color-success: #107c41;
   --surface-page: #f3f2f1;
   --text-main: #201f1e;
   --text-muted: #605e5c;
   --border: #d1d1d1;
-  --font-sans: 'Segoe UI Variable', -apple-system, 'Segoe UI', system-ui, sans-serif;
+  --border-control: #858585;
+  --font-sans: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
 
   --space-4: 4px;
   --space-8: 8px;
@@ -18,23 +20,21 @@
   --space-24: 24px;
   --space-32: 32px;
   --space-48: 48px;
-  --space-64: 64px;
-  --space-96: 96px;
+  --target-size: 44px;
+  --radius-input: 4px;
   --radius-card: 8px;
-  --radius-button: 2px;
-  --radius-input: 2px;
+  --radius-button: 8px;
+  --radius-dialog: 12px;
 
-  /* Keep the existing page styles connected to the shared palette. */
-  --text: var(--text-main);
-  --text-h: var(--text-main);
-  --bg: var(--surface-page);
-  --card-border: var(--border);
-  --accent: var(--color-fluent-blue);
-  --accent-bg: var(--color-deep-blue);
-  --shadow: rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+  --shadow-sm: 0 1px 3px rgb(0 0 0 / 9%);
+  --shadow-md: 0 3px 8px rgb(0 0 0 / 10%);
+  --shadow-lg: 0 6px 16px rgb(0 0 0 / 12%);
+  --shadow-xl: 0 10px 24px rgb(0 0 0 / 14%);
+  --motion: all 200ms ease-out;
+  --focus-ring: 2px solid var(--color-fluent-blue);
+  --focus-offset: 2px;
 
   color-scheme: light;
-  font: 14px/1.55 var(--font-sans);
   scrollbar-gutter: stable both-edges;
 }
 
@@ -42,11 +42,15 @@
   box-sizing: border-box;
 }
 
+html {
+  font-family: var(--font-sans);
+}
+
 body {
   margin: 0;
-  background: var(--surface-page);
+  background: linear-gradient(145deg, rgb(0 120 212 / 4%), transparent 480px) var(--surface-page);
   color: var(--text-main);
-  font: 14px/1.55 var(--font-sans);
+  font: 400 var(--type-sm) var(--font-sans);
   overflow-wrap: anywhere;
 }
 
@@ -62,49 +66,47 @@ body {
   min-width: 0;
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-fluent-blue);
-  outline-offset: 2px;
-}
-
-h1, h2 {
-  font-weight: 500;
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: var(--space-32) 0;
-}
-
-h2 {
-  font-size: 24px;
-  line-height: 1.18;
-  letter-spacing: -0.24px;
-  margin: 0 0 var(--space-8);
-}
-
-a {
-  color: var(--color-fluent-blue);
-  font-weight: 500;
-  text-decoration: none;
-}
-
-a:hover {
-  text-decoration: underline;
-}
-
-p {
+h1, h2, h3, h4, h5, h6, p {
   margin: 0;
 }
 
-@media (max-width: 1024px) {
-  h1 {
-    font-size: 36px;
-    margin: var(--space-24) 0;
-  }
+h1, h2, h3, h4, h5, h6 {
+  color: var(--text-main);
+}
 
-  h2 {
-    font-size: 20px;
+a[href] {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-size);
+  min-width: var(--target-size);
+  max-width: 100%;
+  color: var(--color-deep-blue);
+  text-decoration: none;
+  transition: var(--motion);
+}
+
+a[href]:hover {
+  text-decoration: underline;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+:focus:not(.ant-select input, .ant-input-affix-wrapper input, .pantry-photo-input) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  transition: none;
+}
+
+@media (forced-colors: active) {
+  :root {
+    --focus-ring: 2px solid Highlight;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion: none;
   }
 }

@@ -1,21 +1,21 @@
-.login-page{
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  min-height: 93vh;
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 24px;
+.login-page {
+	justify-items: center;
+	text-align: center;
 }
-.login-header{
-  text-align: center;
+
+.login-header {
+	width: min(100%, 480px);
+}
+
+.login-header form {
+	margin-top: var(--space-16);
 }
 
 .login-header input[type='text'] {
-  width: min(100%, 280px);
-  margin-block: var(--space-8);
+	width: min(100%, 280px);
+	margin-block: var(--space-8);
 }
 
 .login-header input[type='submit'] {
-  margin: var(--space-4);
+	margin: var(--space-4);
 }

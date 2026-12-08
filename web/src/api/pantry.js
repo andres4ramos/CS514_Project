@@ -10,7 +10,7 @@ async function pantryRequest(path, options) {
 }
 
 export function fetchPantry() {
-	return pantryRequest("pantry");
+	return pantryRequest("pantry", { cache: "no-store" });
 }
 
 export function fetchPantryHistory(date) {

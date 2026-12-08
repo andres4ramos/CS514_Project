@@ -1,35 +1,24 @@
 .match-grid {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
-	gap: var(--space-16);
 }
 
 .recipe-match {
 	position: relative;
 	min-width: 0;
-	transition: transform 200ms ease-out;
 }
 
-.recipe-match:focus-within {
+.recipe-match:is(:focus-within, :has(.cook-confirm)) {
 	z-index: 1;
 }
 
-.match-card {
+#root .match-card {
 	display: block;
 	height: 100%;
 	overflow: hidden;
 	color: var(--text-main);
-	transition: background-color 200ms ease-out, box-shadow 200ms ease-out;
-}
-
-.recipe-match:hover {
-	transform: translateY(-4px);
-}
-
-#root .recipe-match:hover .match-card {
-	background: rgba(255, 255, 255, 0.85);
-	box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08), 0 12px 24px rgba(0, 0, 0, 0.14);
 	text-decoration: none;
+	transition: var(--motion);
 }
 
 .match-card .recipe-photo {
@@ -38,9 +27,9 @@
 
 .match-card-text {
 	display: grid;
-	grid-template-rows: 26px 42px 22px;
+	grid-template-rows: 1.75rem 3.5rem 1.3125rem;
 	gap: var(--space-4);
-	padding: var(--space-16);
+	padding: var(--space-24);
 }
 
 .match-lead {
@@ -50,17 +39,12 @@
 	white-space: nowrap;
 }
 
-.match-lead strong {
-	font: 600 20px/1.3 var(--font-sans);
-}
-
 .match-check {
 	color: var(--color-success);
 }
 
-.match-count, .match-missing, .matches-message, .matches-message a {
+.match-count, .match-missing, .matches-message {
 	color: var(--text-muted);
-	font-size: 14px;
 }
 
 .match-count, .match-missing {
@@ -75,10 +59,6 @@
 	-webkit-box-orient: vertical;
 	-webkit-line-clamp: 2;
 	overflow: hidden;
-	margin: 0;
-	color: var(--text-main);
-	font: 600 16px/21px var(--font-sans);
-	letter-spacing: normal;
 }
 
 .cook-controls input {
@@ -94,16 +74,12 @@
 .cook-icon {
 	display: grid;
 	place-items: center;
-	width: 32px;
-	height: 32px;
 	padding: 0;
-	border: 1px solid rgba(255, 255, 255, 0.4);
+	border: 1px solid var(--border-control);
 	border-radius: 50%;
-	background: rgba(255, 255, 255, 0.90);
-	color: var(--color-fluent-blue);
-	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.14);
+	background: white;
+	color: var(--color-deep-blue);
 	cursor: pointer;
-	transition: background-color 150ms ease-out, color 150ms ease-out, transform 150ms ease-out;
 }
 
 .cook-icon:hover:not(:disabled) {
@@ -111,37 +87,35 @@
 	color: white;
 }
 
-.cook-icon:active:not(:disabled) {
-	transform: scale(0.97);
-}
-
 .cook-icon:disabled {
-	opacity: 0.5;
+	opacity: 0.55;
 	color: var(--text-muted);
 	cursor: not-allowed;
 }
 
-.cook-controls-overlay :is(form, [role='alert'], [role='status']) {
+.cook-confirm {
+	display: flex;
+	align-items: end;
+	flex-wrap: wrap;
+	gap: var(--space-16);
+}
+
+.cook-confirm label {
+	display: grid;
+	gap: var(--space-4);
+	color: var(--text-muted);
+}
+
+.cook-controls-overlay .cook-confirm {
 	width: min(228px, calc(100vw - 80px));
+}
+
+.cook-controls-overlay :is([role='alert'], [role='status']) {
+	max-width: min(228px, calc(100vw - 80px));
+	margin-top: var(--space-4);
 	padding: var(--space-12);
 	border: 1px solid var(--border);
 	border-radius: var(--radius-card);
 	background: white;
-	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.14);
-}
-
-.cook-controls-overlay form {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--space-8);
-}
-
-.cook-controls-overlay [role='status'] {
-	margin-top: var(--space-4);
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.recipe-match, .match-card, .cook-icon {
-		transition: none;
-	}
+	box-shadow: var(--shadow-lg);
 }
