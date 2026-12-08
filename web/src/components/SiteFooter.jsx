@@ -26,14 +26,12 @@ export default function SiteFooter() {
 					<div>
 						<h2>Course</h2>
 						<ul>
-							<li><Link to="/sourceCode">Source Code &amp; Documents</Link></li>
 							<li><a href="https://github.com/andres4ramos/CS514_Project" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li>
 						</ul>
 					</div>
 				</nav>
 				<div className="footer-small-print">
 					<strong>Spatula</strong>
-					<p>CS 514 · San Diego State University · Fall 2026</p>
 				</div>
 			</div>
 		</footer>
