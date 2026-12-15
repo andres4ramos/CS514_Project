@@ -19,9 +19,11 @@ export default function BlogPage() {
 			</div>
 			<div className="paragraph3 fluent-surface bg-white/70 backdrop-blur-xl shadow-sm rounded-lg p-6">
 				<h2 className="text-xl font-semibold">Andres Ramos</h2>
-				<p className="text-base font-normal">Existing recipe apps often help users find a dish and then figure out what groceries to buy. Spatula does the opposite by
-					helping users discover meals from ingredients they already own. We help users discover new meal ideas using ingredients
-					they might overlook. Our goal is to make choosing what to cook easier for people who can’t decide.</p>
+				<div className="gap-4 text-base font-normal" style={{ display: "grid" }}>
+					<p>During Phase 2 of Spatula, I worked on several parts of the project, with most of my focus on the backend, database tables, and recipe matching. I helped build the database structure that connects recipes, ingredients, and pantry inventory. I also handled deployment and hosting so the website could run online and our team could test the live version. My role was flexible, and I helped wherever we needed support to bring everything together.</p>
+					<p>One of the biggest challenges I worked through was normalizing our dataset of 6,310 recipes into seven connected tables. Our original setup stored ingredients as text, so we had to organize that information into a structure that could support pantry tracking and recipe matching. I helped separate the data into tables and connect recipes to their ingredients so the backend could compare them against a user's pantry. We also had to work through design changes as we figured out what information to display and how the features should work together.</p>
+					<p>The biggest change from Phase 1 to Phase 2 was building on our basic recipe finder and turning it into a more complete application. We added features that made the project more useful, including pantry tracking, ingredient matching, and cooking history. One honest thing I learned is that building an application feels like putting together a large puzzle, where every piece has to fit with the others. A change or issue in one part can affect several other parts, so getting everything connected and working reliably was just as important as adding new features.</p>
+				</div>
 			</div>
 			<div className="paragraph4 fluent-surface bg-white/70 backdrop-blur-xl shadow-sm rounded-lg p-6">
 				<h2 className="text-xl font-semibold">William Gray</h2>
